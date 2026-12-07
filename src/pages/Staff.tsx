@@ -1,18 +1,64 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Breadcrumbs, { BreadcrumbsBottom } from "../components/Breadcrumbs";
 import Avatar from "../components/Avatar";
 import Icon from "../components/Icon";
 import RolePill from "../components/RolePill";
-import { staff } from "../seed";
+import { supabase, type Role } from "../lib/supabase";
 
-const roleOf = (position: string) =>
-  position === "Administrator" ? ("admin" as const) : ("moderator" as const);
+type StaffRow = {
+  id: string;
+  display_name: string;
+  avatar_url: string | null;
+  role: Role;
+  created_at: string;
+};
+
+const AVATAR_COLORS = ["#4f46e5", "#0f766e", "#b45309", "#6a329f", "#62c46d", "#e06c75"];
+const colorFor = (name: string) =>
+  AVATAR_COLORS[
+    [...name].reduce((hash, ch) => (hash * 31 + ch.charCodeAt(0)) >>> 0, 0) %
+    AVATAR_COLORS.length
+  ];
+
+const memberSince = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { month: "long", year: "numeric" });
 
 export default function Staff() {
   const trail = [
     { label: "Home", to: "/" },
     { label: "Community team", to: "/staff" },
   ];
+
+  const [rows, setRows] = useState<StaffRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    // One query: only real admin/moderator profiles, straight from Supabase.
+    (async () => {
+      // NOTE: no `banned` filter — guests lack SELECT on that column
+      // (column-level grant on profiles), and it would fail the whole query.
+      const { data, error: failure } = await supabase
+        .from("profiles")
+        .select("id,display_name,avatar_url,role,created_at")
+        .in("role", ["admin", "moderator"])
+        .order("role", { ascending: false })
+        .order("created_at", { ascending: true });
+      if (!alive) return;
+      if (failure) {
+        setError(failure.message);
+        setRows([]);
+        return;
+      }
+      setRows(data ?? []);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const loading = rows === null;
 
   return (
     <div className="page">
@@ -31,22 +77,56 @@ export default function Staff() {
         </p>
       </header>
 
-      <div className="staffGrid">
-        {staff.map((entry) => (
-          <article className="card staffCard" key={entry.member.name}>
-            <Avatar name={entry.member.name} color={entry.member.color} size={56} />
-            <div className="staffCard_body">
-              <div className="staffCard_name">
-                <h2>{entry.member.name}</h2>
-                <RolePill role={roleOf(entry.position)} />
+      {loading && (
+        <div className="card noticeCard">
+          <Icon name="shield" size={22} />
+          <div>
+            <strong>Team load ho rahi hai…</strong>
+          </div>
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="card noticeCard">
+          <Icon name="shield" size={22} />
+          <div>
+            <strong>Data load nahi hua.</strong>
+            <p>{error}</p>
+          </div>
+        </div>
+      )}
+
+      {!loading && !error && rows.length === 0 && (
+        <div className="card noticeCard">
+          <Icon name="shield" size={22} />
+          <div>
+            <strong>Abhi koi team member nahi hai.</strong>
+            <p>Admin ya moderator role milte hi profile yahan dikhega.</p>
+          </div>
+        </div>
+      )}
+
+      {!loading && !error && rows.length > 0 && (
+        <div className="staffGrid">
+          {rows.map((row) => (
+            <article className="card staffCard" key={row.id}>
+              <Avatar
+                name={row.display_name}
+                src={row.avatar_url}
+                color={colorFor(row.display_name)}
+                size={56}
+              />
+              <div className="staffCard_body">
+                <div className="staffCard_name">
+                  <h2>{row.display_name}</h2>
+                  <RolePill role={row.role} />
+                </div>
+                <span className="staffCard_since">{memberSince(row.created_at)} se member</span>
               </div>
-              <span className="staffCard_position">{entry.position}</span>
-              <p>{entry.scope}</p>
-              <span className="staffCard_since">{entry.member.since}{" "}se member</span>
-            </div>
-          </article>
-        ))}
-      </div>
+            </article>
+          ))}
+        </div>
+      )}
 
       <div className="twoCol twoCol--even">
         <div className="card infoCard">
