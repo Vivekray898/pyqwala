@@ -23,10 +23,6 @@ type AuthValue = {
   loading: boolean;
   profileError: string | null;
   signInWithGoogle: () => Promise<string | null>;
-  signInWithPassword: (
-    email: string,
-    password: string
-  ) => Promise<string | null>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateProfile: (patch: { display_name?: string; bio?: string }) => Promise<string | null>;
@@ -218,22 +214,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error ? error.message : null;
   }, []);
 
-  const signInWithPassword = useCallback(
-    async (email: string, password: string) => {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (error) {
-        return error.message === "Invalid login credentials"
-          ? "Email ya password galat hai"
-          : error.message;
-      }
-      return null;
-    },
-    []
-  );
-
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     profileCache.clear();
@@ -287,7 +267,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         profileError,
         signInWithGoogle,
-        signInWithPassword,
         signOut,
         refreshProfile,
         updateProfile,

@@ -10,8 +10,6 @@ const STATIC_TITLES: Record<string, string> = {
   "/contact": "Contact - PYQwala",
   "/login": "Login - PYQwala",
   "/register": "Join karo - PYQwala",
-  "/password-forget": "Password bhool gaye - PYQwala",
-  "/password-reset": "Password reset - PYQwala",
   "/admin": "Admin - PYQwala",
   "/admin/papers": "Admin - Papers - PYQwala",
   "/admin/new": "Admin - Naya paper - PYQwala",

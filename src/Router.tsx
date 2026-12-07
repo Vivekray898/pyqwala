@@ -21,8 +21,6 @@ const Search = lazy(() => import("./pages/Search"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Login = lazy(() => import("./pages/Login"));
-const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Register = lazy(() => import("./pages/Register"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const UserPanel = lazy(() => import("./pages/panel/UserPanel"));
@@ -168,8 +166,6 @@ const router = createBrowserRouter([
       },
       { path: "login", element: <Login /> },
       { path: "register", element: <Register /> },
-      { path: "password-forget", element: <ForgotPassword /> },
-      { path: "password-reset", element: <ResetPassword /> },
       { path: "*", element: <NotFound /> },
     ],
   },
