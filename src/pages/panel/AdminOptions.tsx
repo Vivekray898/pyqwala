@@ -16,6 +16,11 @@ import {
   PanelLoading,
   PanelPage,
 } from "./paperUi";
+import {
+  loadSiteAnnouncement,
+  saveSiteAnnouncement,
+  type SiteAnnouncement,
+} from "../../lib/siteSettings";
 
 export default function AdminOptions() {
   const [catalog, setCatalog] = useState<PaperLibraryMeta | null>(null);
@@ -31,6 +36,8 @@ export default function AdminOptions() {
   const [subjectCourse, setSubjectCourse] = useState("BA");
   const [subjectSem, setSubjectSem] = useState(5);
 
+  const [announcement, setAnnouncement] = useState<SiteAnnouncement | null>(null);
+
   const refresh = () => {
     loadPaperMeta(true)
       .then(setCatalog)
@@ -41,6 +48,9 @@ export default function AdminOptions() {
 
   useEffect(() => {
     refresh();
+    loadSiteAnnouncement(true)
+      .then(setAnnouncement)
+      .catch(() => setAnnouncement({ enabled: false, text: "", linkText: "", linkUrl: "" }));
   }, []);
 
   const subjects = useMemo(
@@ -284,6 +294,88 @@ export default function AdminOptions() {
               <span className="field_hint">Is semester mein abhi subject nahi hai.</span>
             )}
           </div>
+        </section>
+
+        <section className="panelOption panelOption--wide">
+          <h2>Announcement bar</h2>
+          <p className="field_hint">
+            Header ke upar wali patti. Text khali chhodo ya toggle OFF rakho —
+            bar poori tarah gayab rahegi.
+          </p>
+          {announcement && (
+            <form
+              className="panelInlineForm panelAnnouncementForm"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void run(
+                  "announcement",
+                  async () => {
+                    const failure = await saveSiteAnnouncement(announcement);
+                    if (failure) throw new Error(failure);
+                  },
+                  "Announcement save ho gayi",
+                );
+              }}
+            >
+              <label className="field">
+                <span className="field_label">Announcement text</span>
+                <input
+                  className="input"
+                  value={announcement.text}
+                  onChange={(event) =>
+                    setAnnouncement({ ...announcement, text: event.target.value })
+                  }
+                  placeholder="Site bookmark kar lo: pyqwala.vercel.app — papers seedha khulenge."
+                  maxLength={200}
+                />
+              </label>
+              <div className="panelOption_row">
+                <label className="field">
+                  <span className="field_label">Link text</span>
+                  <input
+                    className="input"
+                    value={announcement.linkText}
+                    onChange={(event) =>
+                      setAnnouncement({ ...announcement, linkText: event.target.value })
+                    }
+                    placeholder="Rules dekho"
+                    maxLength={40}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field_label">Link URL</span>
+                  <input
+                    className="input"
+                    value={announcement.linkUrl}
+                    onChange={(event) =>
+                      setAnnouncement({ ...announcement, linkUrl: event.target.value })
+                    }
+                    placeholder="/guidelines"
+                    maxLength={200}
+                  />
+                </label>
+              </div>
+              <div className="panelOption_row">
+                <button
+                  type="button"
+                  className={`chip${announcement.enabled ? " is-active" : ""}`}
+                  aria-pressed={announcement.enabled}
+                  onClick={() =>
+                    setAnnouncement({ ...announcement, enabled: !announcement.enabled })
+                  }
+                >
+                  Announcement dikhao: {announcement.enabled ? "ON" : "OFF"}
+                </button>
+                <button
+                  type="submit"
+                  className="button button--primary button--sm"
+                  disabled={busy === "announcement"}
+                >
+                  Save karo
+                </button>
+              </div>
+            </form>
+          )}
         </section>
       </div>
     </PanelPage>

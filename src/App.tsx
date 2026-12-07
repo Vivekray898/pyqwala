@@ -7,35 +7,12 @@ import ThemeToggle from "./components/ThemeToggle";
 import UserMenu from "./components/UserMenu";
 import { PageFallback } from "./components/PageLoading";
 import { pageTitleFor } from "./lib/pageTitle";
-import { supabase } from "./lib/supabase";
-
-const DEFAULT_ANNOUNCEMENT =
-  "Naye ho? Pehle community rules padh lo, phir post karo.";
-
-// One setting read for the whole session (and one shared promise so
-// StrictMode's double mount cannot fire it twice).
-let announcementCache: string | null = null;
-let announcementInflight: Promise<string | null> | null = null;
-
-async function loadAnnouncement(): Promise<string | null> {
-  if (announcementCache) return announcementCache;
-  if (announcementInflight) return announcementInflight;
-  announcementInflight = (async () => {
-    const { data } = await supabase
-      .from("site_settings")
-      .select("value")
-      .eq("key", "announcement")
-      .maybeSingle();
-    const value = (data?.value as string | undefined) ?? null;
-    if (value) announcementCache = value;
-    return value;
-  })();
-  try {
-    return await announcementInflight;
-  } finally {
-    announcementInflight = null;
-  }
-}
+import {
+  EMPTY_ANNOUNCEMENT,
+  announcementVisible,
+  loadSiteAnnouncement,
+  type SiteAnnouncement,
+} from "./lib/siteSettings";
 
 const drawerPrimary = [
   { to: "/", label: "Home", icon: "home" as const },
@@ -54,7 +31,7 @@ const drawerCommunity = [
 
 export default function App() {
   const [bannerOpen, setBannerOpen] = useState(true);
-  const [announcement, setAnnouncement] = useState(DEFAULT_ANNOUNCEMENT);
+  const [announcement, setAnnouncement] = useState<SiteAnnouncement>(EMPTY_ANNOUNCEMENT);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -73,12 +50,12 @@ export default function App() {
 
   useEffect(() => {
     let alive = true;
-    loadAnnouncement()
+    loadSiteAnnouncement()
       .then((value) => {
-        if (alive && value) setAnnouncement(value);
+        if (alive) setAnnouncement(value);
       })
       .catch(() => {
-        /* keep the default copy if the settings table is unreachable */
+        /* keep the bar hidden if the settings table is unreachable */
       });
     return () => {
       alive = false;
@@ -184,14 +161,16 @@ export default function App() {
         Seedha content pe jao
       </a>
 
-          {bannerOpen && (
+          {announcementVisible(announcement) && bannerOpen && (
             <div className="announcement" role="status">
               <div className="container announcement_inner">
                 <Icon name="spark" size={16} />
-                <span>{announcement}</span>
-                <Link to="/guidelines" className="announcement_link">
-                  Rules dekho
-                </Link>
+                <span>{announcement.text}</span>
+                {announcement.linkText.trim() && announcement.linkUrl.trim() && (
+                  <Link to={announcement.linkUrl} className="announcement_link">
+                    {announcement.linkText}
+                  </Link>
+                )}
                 <button
                   type="button"
                   className="announcement_close"
