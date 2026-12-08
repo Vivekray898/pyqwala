@@ -23,6 +23,12 @@ export type Paper = {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  /** Guest submissions only: the name typed on the form, else "Anonymous". */
+  submitter_name?: string | null;
+  /** SHA-256 of the uploaded PDF, for duplicate detection. */
+  file_hash?: string | null;
+  /** "supabase" = old bucket, "r2" = anonymous submissions. */
+  storage_provider?: "supabase" | "r2";
 };
 
 export type PaperCourse = {
@@ -83,11 +89,14 @@ export type PaperListItem = Pick<
   | "type"
   | "storage_path"
   | "drive_url"
+  | "storage_provider"
 >;
 
 export type AdminPaperRow = PaperListItem & {
   status: PaperStatus;
   created_at: string;
+  submitter_name?: string | null;
+  storage_provider?: "supabase" | "r2";
 };
 
 export type PaperPage = {
@@ -251,8 +260,8 @@ function fail(message: string, cause?: { message?: string } | null): Error {
 }
 
 const PUBLIC_COLUMNS =
-  "id,course,year,semester,subject,title,kind,type,storage_path,drive_url";
-const ADMIN_COLUMNS = `${PUBLIC_COLUMNS},status,created_by,created_at,updated_at`;
+  "id,course,year,semester,subject,title,kind,type,storage_path,drive_url,storage_provider";
+const ADMIN_COLUMNS = `${PUBLIC_COLUMNS},status,created_by,created_at,updated_at,submitter_name`;
 const PAGE_SIZE = 25;
 const PUBLIC_PAGE_SIZE = 50;
 
@@ -262,8 +271,8 @@ const publicPageCache = new Map<string, PaperPage>();
 const publicPageInflight = new Map<string, Promise<PaperPage>>();
 const adminPageCache = new Map<string, AdminPaperPage>();
 const adminPageInflight = new Map<string, Promise<AdminPaperPage>>();
-const pendingCache = new Map<number, AdminPaperPage>();
-const pendingInflight = new Map<number, Promise<AdminPaperPage>>();
+const pendingCache = new Map<string, AdminPaperPage>();
+const pendingInflight = new Map<string, Promise<AdminPaperPage>>();
 const savedIdsCache = new Map<string, Set<string>>();
 const savedPapersCache = new Map<string, Paper[]>();
 const savedPapersInflight = new Map<string, Promise<SavedPaper[]>>();
@@ -600,18 +609,22 @@ export async function loadAdminStats(force = false): Promise<{
 
 export async function loadPendingPapers(
   offset = 0,
-  force = false
+  force = false,
+  kind?: PaperKind
 ): Promise<AdminPaperPage> {
-  const cached = pendingCache.get(offset);
+  const cacheKey = `${kind ?? "all"}|${offset}`;
+  const cached = pendingCache.get(cacheKey);
   if (!force && cached) return cached;
-  const running = pendingInflight.get(offset);
+  const running = pendingInflight.get(cacheKey);
   if (running) return running;
 
   const pending = (async () => {
-    const { data, error, count } = await supabase
+    let query = supabase
       .from("papers")
       .select(ADMIN_COLUMNS, { count: "exact" })
-      .eq("status", "pending")
+      .eq("status", "pending");
+    if (kind) query = query.eq("kind", kind);
+    const { data, error, count } = await query
       .order("created_at", { ascending: true })
       .range(offset, offset + PAGE_SIZE - 1);
     if (error) throw fail("Pending queue load nahi hui", error);
@@ -620,15 +633,15 @@ export async function loadPendingPapers(
       papers: (data ?? []) as AdminPaperRow[],
       total: count ?? data?.length ?? 0,
     };
-    pendingCache.set(offset, page);
+    pendingCache.set(cacheKey, page);
     return page;
   })();
 
-  pendingInflight.set(offset, pending);
+  pendingInflight.set(cacheKey, pending);
   try {
     return await pending;
   } finally {
-    pendingInflight.delete(offset);
+    pendingInflight.delete(cacheKey);
   }
 }
 
@@ -864,8 +877,26 @@ export async function rejectPaper(
 }
 
 export async function deletePaperCompletely(
-  paper: Pick<Paper, "id" | "storage_path">
+  paper: Pick<Paper, "id" | "storage_path"> & { storage_provider?: "supabase" | "r2" }
 ): Promise<void> {
+  // Anonymous submissions live in R2; the API owns that bucket, so let it
+  // remove the object and the row in one go (and log the deletion).
+  if (paper.storage_provider === "r2") {
+    const { data } = await supabase.auth.getSession();
+    const response = await fetch("/api/staff/moderate", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(data.session?.access_token
+          ? { authorization: `Bearer ${data.session.access_token}` }
+          : {}),
+      },
+      body: JSON.stringify({ paperId: paper.id, action: "delete" }),
+    });
+    if (!response.ok) throw fail("Paper delete nahi hua");
+    invalidatePaperCache();
+    return;
+  }
   if (paper.storage_path) {
     const { error: storageError } = await supabase.storage
       .from("pyq-files")
@@ -940,6 +971,21 @@ export async function signedPaperUrl(
     expiresAt: Date.now() + 55 * 60 * 1000,
   });
   return data.signedUrl;
+}
+
+/**
+ * Where a paper's bytes actually live. R2 papers (anonymous uploads) are served
+ * through /api/files/:id, which redirects to a short-lived signed URL; older
+ * papers still come from the Supabase bucket.
+ */
+export async function paperFileUrl(
+  paper: Pick<Paper, "id" | "type" | "storage_path" | "storage_provider"> & { drive_url?: string | null },
+  download?: string
+): Promise<string> {
+  if (paper.type === "drive") return paper.drive_url ?? "";
+  if (paper.storage_provider === "r2") return `/api/files/${paper.id}`;
+  if (!paper.storage_path) throw fail("PDF path nahi mila");
+  return signedPaperUrl(paper.storage_path, download);
 }
 
 // ------------------------------------------------------------

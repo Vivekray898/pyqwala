@@ -8,7 +8,7 @@ import {
   loadPaper,
   loadSavedIds,
   savePaper,
-  signedPaperUrl,
+  paperFileUrl,
   statusLabel,
   subjectPath,
   semesterLabel,
@@ -74,9 +74,9 @@ export default function PaperView() {
           setLoading(false);
           return;
         }
-        if (row.type === "file" && row.storage_path) {
+        if (row.type === "file") {
           try {
-            const url = await signedPaperUrl(row.storage_path);
+            const url = await paperFileUrl(row);
             if (alive) setFileUrl(url);
           } catch (error) {
             if (alive) {

@@ -31,6 +31,7 @@ const AdminPaperEdit = lazy(() => import("./pages/panel/AdminPaperEdit"));
 const AdminUsers = lazy(() => import("./pages/panel/AdminUsers"));
 const AdminOptions = lazy(() => import("./pages/panel/AdminOptions"));
 const UserSubmit = lazy(() => import("./pages/panel/UserSubmit"));
+const SubmitPaper = lazy(() => import("./pages/SubmitPaper"));
 const ModeratorPaperEdit = lazy(() => import("./pages/panel/ModeratorPaperEdit"));
 
 const router = createBrowserRouter([
@@ -55,6 +56,8 @@ const router = createBrowserRouter([
         element: <Library mode="syllabus" />,
       },
       { path: "paper/:paperId", element: <PaperView /> },
+      // Public: no RequireAuth, no login wall, ever.
+      { path: "submit-paper", element: <SubmitPaper /> },
       { path: "forum/previous-papers", element: <Navigate to="/pyqs" replace /> },
       { path: "forum/course-outlines", element: <Navigate to="/syllabus" replace /> },
       { path: "category/syllabus", element: <Navigate to="/syllabus" replace /> },

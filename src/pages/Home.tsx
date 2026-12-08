@@ -27,6 +27,10 @@ export default function Home() {
           chuno, paper kholo. Bas.
         </p>
 
+        <Link to="/submit-paper" className="libHero_give">
+          📤 Paper bhejo — bina login ke
+        </Link>
+
         <div className="libHero_cards">
           <Link to="/pyqs" className="libHeroCard libHeroCard--primary">
             <span className="libHeroCard_icon">

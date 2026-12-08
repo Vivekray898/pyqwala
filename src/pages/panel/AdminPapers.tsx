@@ -18,6 +18,7 @@ import {
   PanelPage,
   StatusPill,
 } from "./paperUi";
+import PendingSubmissions from "./PendingSubmissions";
 
 export default function AdminPapers() {
   const [papers, setPapers] = useState<AdminPaperRow[] | null>(null);
@@ -156,6 +157,18 @@ export default function AdminPapers() {
           </Link>
         </div>
       </PanelIntro>
+
+      <PendingSubmissions
+        compact
+        onDone={(paper) => {
+          // Approved rows turn into published papers — drop them from the list
+          // below so "Publish" is not offered twice.
+          if (paper.status === "pending") {
+            setPapers((current) => (current ?? []).filter((row) => row.id !== paper.id));
+            setTotal((current) => Math.max(0, current - 1));
+          }
+        }}
+      />
 
       <div className="panelFilters">
         <label className="panelSearch">

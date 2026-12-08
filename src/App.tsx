@@ -19,6 +19,7 @@ const drawerPrimary = [
   { to: "/pyqs", label: "PYQs", icon: "book" as const },
   { to: "/syllabus", label: "Syllabus", icon: "cap" as const },
   { to: "/#forum", label: "Forum", icon: "grid" as const },
+  { to: "/submit-paper", label: "Paper bhejo", icon: "send" as const },
   { to: "/search", label: "Search", icon: "search" as const },
 ];
 
@@ -233,6 +234,15 @@ export default function App() {
                   <kbd>/</kbd>
                 </form>
 
+                <Link
+                  to="/submit-paper"
+                  className="headerGive"
+                  aria-label="Paper bhejo — bina login ke"
+                >
+                  <span aria-hidden="true">📤</span>
+                  <span className="headerGive_label">Paper bhejo</span>
+                </Link>
+
                 <ThemeToggle className="headerTheme" />
 
                 {session && profile ? (
@@ -337,6 +347,10 @@ export default function App() {
         >
           <Icon name="cap" size={21} />
           <span>Syllabus</span>
+        </NavLink>
+        <NavLink to="/submit-paper" className="tabGive">
+          <span aria-hidden="true">📤</span>
+          <span>Bhejo</span>
         </NavLink>
         <NavLink
           to="/search"
