@@ -4,17 +4,5 @@
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/expire",
-      "schedule": "0 3 * * *"
-    }
-  ],
-  "functions": {
-    "api/[...route].ts": {
-      "memory": 1024,
-      "maxDuration": 30
-    }
-  }
+  ]
 }
