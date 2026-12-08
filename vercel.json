@@ -39,6 +39,9 @@
     "api/cron/expire.ts": {
       "memory": 1024,
       "maxDuration": 30
+    },
+    "api/ping.ts": {
+      "memory": 128
     }
   }
 }
