@@ -28,11 +28,16 @@ export default function SubmitPaperPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     document.title = "Paper bhejo — bina login ke - PYQwala";
   }, []);
+
+  const fileSizeLabel = file
+    ? `${Math.max(0.1, file.size / (1024 * 1024)).toFixed(1)} MB`
+    : "";
 
   // File OR link — never both. A file wins; typing a link drops the file.
   const mode: Mode | null = file
@@ -98,6 +103,7 @@ export default function SubmitPaperPage() {
   }
 
   function reset() {
+    setDragOver(false);
     setFile(null);
     setDriveUrl("");
     setTitle("");
@@ -152,28 +158,75 @@ export default function SubmitPaperPage() {
             id="submit-file"
             type="file"
             accept="application/pdf,.pdf"
-            onChange={(event) => pickFile(event.target.files?.[0] ?? null)}
+            onChange={(event) => {
+              pickFile(event.target.files?.[0] ?? null);
+              event.target.value = "";
+            }}
           />
-          <button
-            type="button"
-            className="submitDrop"
-            onClick={() => fileInput.current?.click()}
-            disabled={Boolean(driveUrl.trim())}
+          <div
+            className={`submitDrop${dragOver ? " is-over" : ""}${driveUrl.trim() ? " is-off" : ""}`}
+            role="button"
+            tabIndex={0}
             aria-label="PDF yahan daalo ya click karke chuno"
+            aria-disabled={Boolean(driveUrl.trim())}
+            onClick={(event) => {
+              if (driveUrl.trim()) return;
+              if ((event.target as HTMLElement).closest(".submitDrop_remove")) return;
+              fileInput.current?.click();
+            }}
+            onKeyDown={(event) => {
+              if (driveUrl.trim()) return;
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                fileInput.current?.click();
+              }
+            }}
+            onDragOver={(event) => {
+              event.preventDefault();
+              if (!driveUrl.trim()) setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragOver(false);
+              if (!driveUrl.trim()) pickFile(event.dataTransfer.files?.[0] ?? null);
+            }}
           >
             <Icon name="upload" size={26} />
-            <strong>{file ? file.name : "PDF yahan daalo ya click karke chuno"}</strong>
             {file ? (
-              <span>Dusri file chuni ho to phir se click karo</span>
+              <>
+                <strong>Chuna gaya: {file.name}</strong>
+                <span>{fileSizeLabel}</span>
+                <button
+                  type="button"
+                  className="submitDrop_remove"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setFile(null);
+                    setError(null);
+                  }}
+                >
+                  <Icon name="close" size={14} />
+                  Hatao
+                </button>
+              </>
             ) : (
-              <span>Ya neeche Drive link paste karo</span>
+              <>
+                <strong>PDF yahan daalo ya click karke chuno</strong>
+                <span>ya neeche Drive link paste karo</span>
+              </>
             )}
-          </button>
-          <p className="submitBox_hint">Sirf PDF, max 5 MB · ya Drive link paste karo</p>
+          </div>
+          <p className="submitBox_hint">Sirf PDF, max 5 MB</p>
+        </div>
+
+        {/* 1b. Drive link — full width, same style as the other inputs */}
+        <div className="submitField">
+          <label htmlFor="submit-drive">Drive link (agar file nahi hai to)</label>
           <input
+            id="submit-drive"
             type="url"
             inputMode="url"
-            aria-label="Google Drive / OneDrive link paste karo"
             placeholder="Google Drive / OneDrive link paste karo"
             value={driveUrl}
             disabled={Boolean(file)}
