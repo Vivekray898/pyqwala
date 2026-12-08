@@ -88,9 +88,9 @@ export default function UserMenu() {
             <Icon name="user" size={18} />
             Tumhari space
           </Link>
-          <Link to="/new" role="menuitem">
-            <Icon name="plus" size={18} />
-            Discussion shuru karo
+          <Link to="/request" role="menuitem">
+            <Icon name="help" size={18} />
+            Request karo
           </Link>
 
           {isMod && (

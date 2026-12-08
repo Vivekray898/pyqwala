@@ -33,11 +33,11 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           <ul className="auth_points">
             <li>
               <Icon name="check" size={16} />
-              Threads save karo aur apna semester sorted rakho
+              Papers save karo aur apna semester sorted rakho
             </li>
             <li>
               <Icon name="check" size={16} />
-              Anonymous-ish pucho, real naam aur real answers ke saath
+              Request karo jab koi paper ya notes na mile
             </li>
             <li>
               <Icon name="check" size={16} />

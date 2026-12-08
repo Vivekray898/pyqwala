@@ -5,15 +5,15 @@ import Icon from "../components/Icon";
 const ROUTES = [
   {
     icon: "flag" as const,
-    title: "Post report karo",
-    body: "Sabse fast tarika: post ke neeche report link. Link wali reports ek din mein handle hoti hain.",
+    title: "Galat material report karo",
+    body: "Paper ka link aur kya galat hai — dono likho. Link wali reports ek din mein handle hoti hain.",
     action: { label: "Reporting kaise kaam karti hai", to: "/guidelines" },
   },
   {
     icon: "book" as const,
     title: "Notes galat ya missing",
-    body: "Relevant forum mein discussion shuru karo, ya course code aur kya galat hai batao.",
-    action: { label: "Forums dekho", to: "/" },
+    body: "Request page se material maango, ya course code aur kya galat hai batao.",
+    action: { label: "Request karo", to: "/request" },
   },
   {
     icon: "shield" as const,
@@ -46,7 +46,7 @@ export default function Contact() {
         </span>
         <h1>Contact aur reports</h1>
         <p>
-          Zyada cheezein forum mein jaldi solve ho jaati hain. Private baat ke
+          Papers aur requests seedha site pe solve ho jaate hain. Private baat ke
           liye team ko email karo aur link daalo taaki check ho sake.
         </p>
       </header>

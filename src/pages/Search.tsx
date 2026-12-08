@@ -1,31 +1,13 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Breadcrumbs, { BreadcrumbsBottom } from "../components/Breadcrumbs";
-import Avatar from "../components/Avatar";
 import Icon from "../components/Icon";
-import { timeAgo } from "../lib/format";
-import { searchTopics } from "../lib/topics";
 import {
   kindLabel,
   searchPublicPapers,
   semesterLabel,
   type PaperListItem,
 } from "../lib/papers";
-import { categories, fmtCount } from "../seed";
-import type { DbTopic } from "../lib/supabase";
-
-type Hit = {
-  id: string;
-  title: string;
-  forumName: string;
-  forumSlug: string;
-  starter: string;
-  starterColor?: string;
-  replies: number;
-  views: number;
-  time: string;
-  isDb?: boolean;
-};
 
 function Highlight({ text, needle }: { text: string; needle: string }) {
   if (!needle) return <>{text}</>;
@@ -44,25 +26,21 @@ export default function Search() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const q = (params.get("q") ?? "").trim();
-  const needle = q.toLowerCase();
-  const [live, setLive] = useState<DbTopic[]>([]);
   const [paperResults, setPaperResults] = useState<PaperListItem[]>([]);
   const [searching, setSearching] = useState(false);
 
   // 500ms debounce: one request after typing stops, never one per keystroke.
   useEffect(() => {
     if (!q) {
-      setLive([]);
       setPaperResults([]);
       return;
     }
     let alive = true;
     setSearching(true);
     const timer = window.setTimeout(() => {
-      Promise.all([searchTopics(q), searchPublicPapers(q)])
-        .then(([topics, papers]) => {
+      searchPublicPapers(q)
+        .then((papers) => {
           if (!alive) return;
-          setLive(topics);
           setPaperResults(papers);
           setSearching(false);
         })
@@ -76,52 +54,6 @@ export default function Search() {
     };
   }, [q]);
 
-  const results = useMemo<Hit[]>(() => {
-    if (!q) return [];
-
-    const liveHits: Hit[] = live.map((topic) => ({
-      id: topic.id,
-      title: topic.title,
-      forumName:
-        categories
-          .flatMap((category) => category.forums)
-          .find((forum) => forum.slug === topic.forum_slug)?.name ?? "Discussion",
-      forumSlug: topic.forum_slug,
-      starter: topic.author?.display_name ?? "Member",
-      replies: topic.replies?.[0]?.count ?? 0,
-      views: topic.views,
-      time: timeAgo(topic.created_at),
-      isDb: true,
-    }));
-
-    const seedHits: Hit[] = [];
-    for (const category of categories) {
-      for (const forum of category.forums) {
-        for (const topic of forum.topics) {
-          const inTitle = topic.title.toLowerCase().includes(needle);
-          const inBody = topic.posts.some((post) =>
-            post.body.join(" ").toLowerCase().includes(needle)
-          );
-          if (inTitle || inBody) {
-            seedHits.push({
-              id: topic.id,
-              title: topic.title,
-              forumName: forum.name,
-              forumSlug: forum.slug,
-              starter: topic.starter.name,
-              starterColor: topic.starter.color,
-              replies: topic.posts.length - 1,
-              views: topic.views,
-              time: topic.started,
-            });
-          }
-        }
-      }
-    }
-
-    return [...liveHits, ...seedHits].slice(0, 20);
-  }, [q, needle, live]);
-
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = new FormData(event.currentTarget).get("q");
@@ -134,7 +66,7 @@ export default function Search() {
     { label: "Search", to: "/search" },
   ];
 
-  const total = paperResults.length + results.length;
+  const total = paperResults.length;
 
   return (
     <div className="page">
@@ -143,7 +75,7 @@ export default function Search() {
       <header className="searchHeader">
         <span className="eyebrow">
           <Icon name="search" size={16} />
-          Papers pehle, phir forum
+          Papers, syllabus aur notes
         </span>
         <h1>Paper dhoondo — subject ya naam se</h1>
         <form className="searchBar" onSubmit={submit} role="search">
@@ -181,7 +113,7 @@ export default function Search() {
             <ul className="tipsList">
               <li>Subject ka naam daalo, jaise &ldquo;English&rdquo;.</li>
               <li>Paper ka title, course ya year bhi chalega.</li>
-              <li>Papers pehle aayenge, forum ke threads neeche.</li>
+              <li>Search sirf papers, syllabus aur notes dhoondhta hai.</li>
             </ul>
           </div>
           <div className="card sideCard">
@@ -199,14 +131,12 @@ export default function Search() {
                   <span>Course → sem → subject</span>
                 </Link>
               </li>
-              {categories.map((category) => (
-                <li key={category.slug}>
-                  <Link to={`/category/${category.slug}`}>
-                    <span>{category.name}</span>
-                    <span>{category.forums.length} forums</span>
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <Link to="/notes">
+                  <span>Notes Library</span>
+                  <span>Course → year → sem → subject</span>
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
@@ -218,7 +148,7 @@ export default function Search() {
                 ? "Dhoondh rahe hain…"
                 : `${total} result${total === 1 ? "" : "s"} mile “${q}” ke liye`}
             </h2>
-            <span className="searchResults_scope">Papers pehle · Forum baad mein</span>
+            <span className="searchResults_scope">Sirf papers, syllabus aur notes</span>
           </div>
 
           {paperResults.length > 0 && (
@@ -265,8 +195,8 @@ export default function Search() {
               </span>
               <h2>Kuch nahi mila abhi</h2>
               <p>
-                Subject ka chhota naam try karo, ya library browse karo. Forum
-                mein bhi dekh sakte ho.
+                Subject ka chhota naam try karo, ya library browse karo. Jo
+                chahiye woh mila hi nahi? Request bhej do.
               </p>
               <div className="emptyState_actions">
                 <Link to="/pyqs" className="button button--primary">
@@ -275,55 +205,12 @@ export default function Search() {
                 <Link to="/syllabus" className="button button--ghost">
                   Syllabus kholo
                 </Link>
-                <Link to="/notes" className="button button--ghost">
-                  Notes kholo
+                <Link to="/request" className="button button--ghost">
+                  Request karo
                 </Link>
               </div>
             </div>
-          ) : (
-            results.length > 0 && (
-              <>
-                <h3 className="searchGroupTitle">
-                  Forum ke threads ({results.length})
-                </h3>
-                <div className="card resultList">
-                  {results.map((hit) => (
-                    <Link
-                      to={`/topic/${hit.id}`}
-                      className="resultRow"
-                      key={`${hit.isDb ? "db" : "seed"}-${hit.id}`}
-                    >
-                      {hit.starterColor ? (
-                        <Avatar
-                          name={hit.starter}
-                          color={hit.starterColor}
-                          size={38}
-                        />
-                      ) : (
-                        <span className="resultRow_avatar">
-                          <Icon name="message" size={17} />
-                        </span>
-                      )}
-                      <span className="resultRow_main">
-                        <strong>
-                          <Highlight text={hit.title} needle={q} />
-                        </strong>
-                        <span className="resultRow_meta">
-                          <span>{hit.forumName}</span> mein · {hit.starter} ·{" "}
-                          {hit.time}
-                        </span>
-                      </span>
-                      <span className="resultRow_stats">
-                        <span>{hit.replies} replies</span>
-                        <span>{fmtCount(hit.views)} views</span>
-                      </span>
-                      <Icon name="chevron-right" size={18} />
-                    </Link>
-                  ))}
-                </div>
-              </>
-            )
-          )}
+          ) : null}
         </section>
       )}
 

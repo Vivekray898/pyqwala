@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import { usePublicLibrary } from "../lib/usePaperLibrary";
-import { categories } from "../seed";
 
 export default function Home() {
   const { data } = usePublicLibrary();
@@ -24,8 +23,8 @@ export default function Home() {
           Seedha kholo.
         </h1>
         <p className="libHero_lede">
-          PYQ aur syllabus, bina thread padhe, bina reply ka wait kiye. Course
-          chuno, paper kholo. Bas.
+          PYQ, syllabus aur notes — course chuno, seedha kholo. Bas. Jo nahi
+          mila use request karo.
         </p>
 
         <Link to="/submit-paper" className="libHero_give">
@@ -107,7 +106,7 @@ export default function Home() {
       <section id="browse" className="section">
         <div className="sectionHead">
           <h2>Study space chuno</h2>
-          <p>PYQ, syllabus aur notes upar hain, forum neeche. Jo chahiye wahi kholo.</p>
+          <p>PYQ, syllabus aur notes — sab library mein. Jo chahiye wahi kholo.</p>
         </div>
         <div className="libQuickGrid">
           <Link to="/pyqs" className="libQuick">
@@ -140,41 +139,19 @@ export default function Home() {
             </span>
             <Icon name="arrow-right" size={18} />
           </Link>
-          <a href="#forum" className="libQuick libQuick--muted">
+          <Link to="/request" className="libQuick libQuick--muted">
             <span className="libQuick_icon">
-              <Icon name="message" size={22} />
+              <Icon name="help" size={22} />
             </span>
             <span>
-              <strong>Forum</strong>
-              <span>Doubts aur PYQwala support</span>
+              <strong>Request karo</strong>
+              <span>Paper, syllabus ya notes nahi mila? Request bhej do.</span>
             </span>
             <Icon name="arrow-right" size={18} />
-          </a>
+          </Link>
         </div>
       </section>
 
-      <section id="forum" className="section">
-        <div className="sectionHead">
-          <h2>Forum (optional)</h2>
-          <p>
-            Sirf doubts aur baat-cheet ke liye. Notes, papers aur syllabus
-            library mein hain, forum mein nahi.
-          </p>
-        </div>
-        <div className="forumMiniGrid">
-          {categories.map((category) => (
-            <Link
-              key={category.slug}
-              to={`/category/${category.slug}`}
-              className="forumMini"
-            >
-              <strong>{category.name}</strong>
-              <span>{category.forums.length} forums</span>
-              <Icon name="chevron-right" size={18} />
-            </Link>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

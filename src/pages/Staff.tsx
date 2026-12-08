@@ -67,13 +67,13 @@ export default function Staff() {
       <header className="pageHeader">
         <span className="eyebrow">
           <Icon name="shield" size={16} />
-          Forum ke peeche wale log
+          PYQwala team
         </span>
         <h1>Community team</h1>
         <p>
-          Students aur abhi pass-out hue log jo yeh space useful rakhte hain.
-          Threads move kar sakte hain, harmful posts hata sakte hain, aur kuch
-          bigde to help karte hain.
+          Students aur abhi pass-out hue log jo yeh library chalate hain.
+          Submissions approve karte hain, requests clear karte hain, aur site
+          ko saaf-suthra rakhte hain.
         </p>
       </header>
 
@@ -132,9 +132,9 @@ export default function Staff() {
         <div className="card infoCard">
           <h2>Moderators kya karte hain</h2>
           <ul className="tipsList">
-            <li>Thread ko sahi forum mein move karte hain, replies gumaye bina.</li>
+            <li>Naye submissions check karte hain aur approve/reject karte hain.</li>
             <li>Report aaye to personal data aur copyrighted files hata dete hain.</li>
-            <li>Jo thread purani ho jaye use lock kar dete hain.</li>
+            <li>Requests queue clear rakhte hain — done ya delete, ek tap mein.</li>
             <li>Baar-baar nuksaan karne pe account suspend karte hain, likhe hue reason ke saath.</li>
           </ul>
         </div>

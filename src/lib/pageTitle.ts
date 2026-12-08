@@ -3,9 +3,9 @@ const HOME_TITLE = "PYQwala — PYQ aur Syllabus, seedha kholo";
 const STATIC_TITLES: Record<string, string> = {
   "/search": "Search - PYQwala",
   "/guidelines": "Guidelines - PYQwala",
-  "/leaderboard": "Leaderboard - PYQwala",
   "/staff": "Community team - PYQwala",
-  "/new": "Discussion shuru karo - PYQwala",
+  "/request": "Request karo - PYQwala",
+  "/submit-paper": "Paper bhejo - PYQwala",
   "/privacy": "Privacy - PYQwala",
   "/contact": "Contact - PYQwala",
   "/login": "Login - PYQwala",
@@ -90,12 +90,5 @@ export function pageTitleFor(pathname: string, search = ""): string {
     return exact;
   }
 
-  if (pathname.startsWith("/category/")) {
-    return `${pretty(pathname.slice("/category/".length))} - Forum - PYQwala`;
-  }
-  if (pathname.startsWith("/forum/")) {
-    return `${pretty(pathname.slice("/forum/".length))} - Forum - PYQwala`;
-  }
-  if (pathname.startsWith("/topic/")) return "Topic - PYQwala";
   return "Page nahi mila - PYQwala";
 }

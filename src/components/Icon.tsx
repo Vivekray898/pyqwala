@@ -30,7 +30,6 @@ export type IconName =
   | "book"
   | "cap"
   | "pen"
-  | "reply"
   | "spark"
   | "filter"
   | "trash"
@@ -195,11 +194,6 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M4 20h4L20 8l-4-4L4 16v4Z" />
       <path d="m14 6 4 4" />
-    </>
-  ),
-  reply: (
-    <>
-      <path d="M9 7 3 12l6 5v-3.2c5.5 0 8.5 1.4 11 4.2-.5-5-3.2-8-11-8V7Z" />
     </>
   ),
   spark: (

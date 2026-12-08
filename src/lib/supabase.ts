@@ -34,59 +34,6 @@ export type Profile = {
 /** Staff-only directory row (public.profiles + auth.users.email via RPC). */
 export type MemberRow = Profile & { email: string | null };
 
-/** A discussion started by a member (stored in public.topics). */
-export type DbTopic = {
-  id: string;
-  category_slug: string;
-  forum_slug: string;
-  author_id: string;
-  title: string;
-  body: string;
-  views: number;
-  created_at: string;
-  updated_at: string;
-  author?: Pick<Profile, "id" | "display_name" | "avatar_url" | "role">;
-  replies?: { count: number }[];
-};
-
-export type Bookmark = {
-  user_id: string;
-  topic_id: string;
-  created_at: string;
-};
-
-export type Reply = {
-  id: string;
-  topic_id: string;
-  author_id: string;
-  body: string;
-  hidden: boolean;
-  created_at: string;
-  updated_at: string;
-  author?: Pick<Profile, "id" | "display_name" | "avatar_url" | "role">;
-};
-
-export type Report = {
-  id: string;
-  reporter_id: string;
-  target_type: "topic" | "reply";
-  target_id: string;
-  reason: string;
-  status: "open" | "resolved" | "dismissed";
-  created_at: string;
-  resolved_by: string | null;
-  resolved_at: string | null;
-  reporter?: Pick<Profile, "id" | "display_name">;
-};
-
-export type TopicFlag = {
-  topic_id: string;
-  pinned: boolean;
-  locked: boolean;
-  updated_by: string | null;
-  updated_at: string;
-};
-
 export type ModLogEntry = {
   id: string;
   actor_id: string;

@@ -5,21 +5,16 @@ import Home from "./pages/Home";
 import { RouteFallback } from "./components/PageLoading";
 import { RequireAuth, RequireRole } from "./auth/guards";
 
-// Home is the first paint; every other surface is split out so a guest reading
-// a thread never downloads the composer or the admin panel.
+// Home is the first paint; every other surface is split out so a guest
+// never downloads the composer or the admin panel.
 const Library = lazy(() => import("./pages/Library"));
 const PaperView = lazy(() => import("./pages/PaperView"));
-const Category = lazy(() => import("./pages/Category"));
-const Forum = lazy(() => import("./pages/Forum"));
-const Topic = lazy(() => import("./pages/Topic"));
-const NewDiscussion = lazy(() => import("./pages/NewDiscussion"));
 const Guidelines = lazy(() => import("./pages/Guidelines"));
 const Staff = lazy(() => import("./pages/Staff"));
-const Leaderboard = lazy(() => import("./pages/Leaderboard"));
-const Discover = lazy(() => import("./pages/Discover"));
 const Search = lazy(() => import("./pages/Search"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Request = lazy(() => import("./pages/Request"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -67,39 +62,17 @@ const router = createBrowserRouter([
       { path: "paper/:paperId", element: <PaperView /> },
       // Public: no RequireAuth, no login wall, ever.
       { path: "submit-paper", element: <SubmitPaper /> },
-      { path: "forum/previous-papers", element: <Navigate to="/pyqs" replace /> },
-      { path: "forum/course-outlines", element: <Navigate to="/syllabus" replace /> },
-      { path: "category/syllabus", element: <Navigate to="/syllabus" replace /> },
-      // Notes are a library now, not a discussion — old URLs redirect.
-      { path: "category/notes", element: <Navigate to="/notes" replace /> },
-      { path: "forum/notes", element: <Navigate to="/notes" replace /> },
-      { path: "forum/semester-notes", element: <Navigate to="/notes" replace /> },
-      { path: "forum/lab-manuals", element: <Navigate to="/notes" replace /> },
-      { path: "forum/formula-sheets", element: <Navigate to="/notes" replace /> },
-      { path: "forum/handwritten", element: <Navigate to="/notes" replace /> },
-      { path: "forum/video-lectures", element: <Navigate to="/notes" replace /> },
-      { path: "forum/summaries", element: <Navigate to="/notes" replace /> },
-      { path: "forum/foreign-author", element: <Navigate to="/notes" replace /> },
-      // Resources forums shared files too — material moved out of the forum.
-      { path: "category/resources", element: <Navigate to="/#forum" replace /> },
-      { path: "forum/requests", element: <Navigate to="/#forum" replace /> },
-      { path: "forum/shared-drives", element: <Navigate to="/#forum" replace /> },
-      { path: "forum/templates", element: <Navigate to="/#forum" replace /> },
-      { path: "category/:slug", element: <Category /> },
-      { path: "forum/:slug", element: <Forum /> },
-      { path: "topic/:slug", element: <Topic /> },
-      {
-        path: "new",
-        element: (
-          <RequireAuth>
-            <NewDiscussion />
-          </RequireAuth>
-        ),
-      },
+      { path: "request", element: <Request /> },
+      // The forum is gone — every old forum / topic / category URL goes home.
+      { path: "forum", element: <Navigate to="/" replace /> },
+      { path: "forum/*", element: <Navigate to="/" replace /> },
+      { path: "topic/*", element: <Navigate to="/" replace /> },
+      { path: "category/*", element: <Navigate to="/" replace /> },
+      { path: "new", element: <Navigate to="/" replace /> },
+      { path: "leaderboard", element: <Navigate to="/" replace /> },
+      { path: "discover", element: <Navigate to="/" replace /> },
       { path: "guidelines", element: <Guidelines /> },
       { path: "staff", element: <Staff /> },
-      { path: "leaderboard", element: <Leaderboard /> },
-      { path: "discover", element: <Discover /> },
       { path: "search", element: <Search /> },
       { path: "privacy", element: <Privacy /> },
       { path: "contact", element: <Contact /> },

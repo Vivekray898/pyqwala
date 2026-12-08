@@ -34,8 +34,9 @@ export default function Login() {
         <span className="authEyebrow">Wapas aa gaye!</span>
         <h1>Login karo</h1>
         <p className="authCard_lede">
-          Library kholne ke liye login ki zaroorat nahi. Login sirf forum ke
-          liye hai — saved threads, replies aur watchlist sab wait kar rahe hain.
+          Library kholne ke liye login ki zaroorat nahi. Login sirf paper bhejne,
+          requests track karne aur saved papers ke liye hai — sab tumhari space
+          me wait kar rahe hain.
         </p>
 
         <GoogleButton label="Google se login karo" busy={busy} onClick={google} />

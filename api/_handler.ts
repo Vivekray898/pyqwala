@@ -13,6 +13,7 @@
  * Routes
  *   POST /api/submit/prepare   validate + rate limit + dedupe, hand out a
  *                              presigned R2 PUT (file mode) or just OK (link)
+ *   POST /api/request/create   one anonymous "mujhe yeh chahiye" row, no file
  *   POST /api/submit/create    insert the pending row, count it for the device
  *   POST /api/staff/moderate   approve (publish) / reject (delete + R2 cleanup)
  *   GET  /api/staff/storage    R2 usage + pending / approved / deleted counts
@@ -33,6 +34,8 @@ export const STORAGE_CAP_BYTES = 8 * 1024 * 1024 * 1024; // 8 GB soft cap (2 GB 
 export const BUCKET_TIER_BYTES = 10 * 1024 * 1024 * 1024; // the free 10 GB tier
 export const MAX_SUBMITS_PER_HOUR = 5;
 export const MAX_FILE_UPLOADS_PER_DAY = 3;
+export const MAX_REQUESTS_PER_HOUR = 5;
+export const MAX_REQUESTS_PER_DAY = 15;
 export const PENDING_TTL_DAYS = 30;
 
 const PENDING_PREFIX = "pending-papers/";
@@ -621,6 +624,75 @@ async function handleCreate(body: Json): Promise<Json> {
   return { ok: true, id: saved?.id ?? null };
 }
 
+const REQUEST_TYPES = ["pyq", "syllabus", "notes", "other"] as const;
+
+async function handleRequestCreate(body: Json): Promise<Json> {
+  // Honeypot first — bots get a fake success, nothing is written.
+  if (str(body.honeypot, 100)) return { ok: true, skip: true };
+  if (!dbReady()) throw new HttpError(500, "no_db", "Server setup adhura hai");
+
+  const type = str(body.type, 20);
+  if (!REQUEST_TYPES.includes(type as (typeof REQUEST_TYPES)[number])) {
+    throw new HttpError(400, "bad_type", "Kya chahiye — PYQ, Syllabus, Notes ya Dusra?");
+  }
+
+  const device = str(body.deviceId, 80);
+  if (!device) throw new HttpError(400, "no_device", "Page refresh karke phir se try karo");
+
+  // Requests are cheap, so the limits are generous — but bots are bots.
+  const hourly = await countRequests(device, 60 * 60 * 1000);
+  if (hourly >= MAX_REQUESTS_PER_HOUR) {
+    throw new HttpError(429, "hour_limit", "Thodi der ruk ke phir try karo.");
+  }
+  const daily = await countRequests(device, 24 * 60 * 60 * 1000);
+  if (daily >= MAX_REQUESTS_PER_DAY) {
+    throw new HttpError(429, "day_limit", "Aaj ke requests ho gaye. Kal phir try karo.");
+  }
+
+  const message = str(body.message, 1000);
+  if (message.length < 3) {
+    throw new HttpError(400, "short_message", "Detail me likho — kya chahiye, kaunsa paper");
+  }
+
+  const course = str(body.course, 20).toUpperCase();
+  const yearRaw = Number(body.year);
+  const year = Number.isInteger(yearRaw) && yearRaw >= 2010 && yearRaw <= 2030 ? yearRaw : null;
+  const semRaw = Number(body.semester);
+  const semester = Number.isInteger(semRaw) && semRaw >= 1 && semRaw <= 6 ? semRaw : null;
+  const subject = str(body.subject, 80) || null;
+  const name = str(body.name, 60) || "Anonymous";
+
+  const inserted = await supabaseRest("requests?select=id,created_at", {
+    method: "POST",
+    body: {
+      type,
+      course: type === "other" ? null : course || null,
+      year,
+      semester,
+      subject,
+      message,
+      name,
+      status: "pending",
+      device_id: device,
+    },
+    prefer: "return=representation",
+  });
+  if (inserted.status >= 400) {
+    throw new HttpError(500, "insert_failed", "Save nahi hua. Phir se try karo.");
+  }
+  const saved = rows(inserted.data)[0];
+  return { ok: true, id: saved?.id ?? null };
+}
+
+async function countRequests(device: string, windowMs: number): Promise<number> {
+  const since = new Date(Date.now() - windowMs).toISOString();
+  const response = await supabaseRest(
+    `requests?select=id&device_id=eq.${encodeURIComponent(device)}&created_at=gte.${since}`,
+    { headers: { prefer: "count=exact", "range-unit": "items" } }
+  );
+  return rows(response.data).length;
+}
+
 async function handleModerate(req: IncomingMessage, body: Json): Promise<Json> {
   const staff = await currentUserRole(req);
   if (!staff) throw new HttpError(403, "forbidden", "Sirf moderator ya admin kar sakta hai");
@@ -806,6 +878,10 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
     }
     if (path === "/api/submit/create" && method === "POST") {
       send(res, 200, await handleCreate(await readJson(req)));
+      return;
+    }
+    if (path === "/api/request/create" && method === "POST") {
+      send(res, 200, await handleRequestCreate(await readJson(req)));
       return;
     }
     if (path === "/api/staff/moderate" && method === "POST") {

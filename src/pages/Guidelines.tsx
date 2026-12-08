@@ -1,24 +1,33 @@
 import { Link } from "react-router-dom";
 import Breadcrumbs, { BreadcrumbsBottom } from "../components/Breadcrumbs";
 import Icon from "../components/Icon";
-import { guidelines } from "../seed";
 
 const PRINCIPLES = [
   {
-    icon: "heart" as const,
-    title: "Good faith maano",
-    body: "Har koi alag level pe hai. Jo sawal saamne hai uska jawab do, jo tum chahte the wo nahi.",
+    icon: "book" as const,
+    title: "Sirf study material",
+    body: "PYQ, syllabus aur notes isi site pe hain. Koi discussion nahi, koi timepass nahi — seedha material milti hai.",
   },
   {
-    icon: "book" as const,
+    icon: "upload" as const,
     title: "Jo share karo, source do",
-    body: "Course, semester aur source. Apna summary hai to batao. Textbook se hai to reference limit ke andar raho.",
+    body: "Course, semester aur source likho. Apna summary hai to batao. Textbook se hai to reference limit ke andar raho.",
   },
   {
     icon: "shield" as const,
     title: "Logon ki privacy bachao",
-    body: "Roll numbers, phone numbers, addresses ya private chats ke screenshots nahi. Report karo, blame game mat karo.",
+    body: "Roll numbers, phone numbers, addresses ya private chats ke screenshots nahi. Contact page se report karo.",
   },
+];
+
+const RULES = [
+  "PYQ, syllabus aur notes sirf library mein hain — browse karo, kholo, padho.",
+  "Paper bhejna ho to /submit-paper se bhejo. Moderator approve karega, phir sabko dikhega.",
+  "Koi paper, syllabus ya notes mila hi nahi? /request pe request bhej do — admin dekhega.",
+  "Attachment ka naam course_sem_subject.pdf rakho. Bina naam ki file temp folder mein ek hafta padi rehti hai.",
+  "Ek line likho material kis cheez ka hai, ek line likho kya missing hai.",
+  "Reading lists aur summaries apni likho. Chapter extracts reference limit ke andar rakho.",
+  "Upload mein personal details nahi — roll number, phone number, address hata diye jaate hain.",
 ];
 
 export default function Guidelines() {
@@ -34,13 +43,12 @@ export default function Guidelines() {
       <header className="pageHeader">
         <span className="eyebrow">
           <Icon name="book" size={16} />
-          Pehli post se pehle padh lo
+          Pehli baar aaye ho? Yeh padh lo
         </span>
         <h1>Community rules</h1>
         <p>
           Yeh wahi rules hain jo moderators actually use karte hain. Chhote
-          rakhe hain — reports isi page ke hisaab se handle hoti hain, mood se
-          nahi.
+          rakhe hain — PYQ, Syllabus, Notes aur Request, bas itna hi.
         </p>
       </header>
 
@@ -59,7 +67,7 @@ export default function Guidelines() {
       <section className="card proseCard">
         <h2>Rules</h2>
         <ol className="ruleList">
-          {guidelines.map((rule, index) => (
+          {RULES.map((rule, index) => (
             <li key={rule}>
               <span className="ruleNumber">{String(index + 1).padStart(2, "0")}</span>
               <p>{rule}</p>
@@ -73,18 +81,18 @@ export default function Guidelines() {
         <div className="enforcement">
           <div>
             <span className="enforcementStep">Pehli baar</span>
-            <h3>Move ya edit</h3>
+            <h3>Edit ya hataana</h3>
             <p>
-              Post ko sahi forum mein move kiya jaata hai ya private data hata ke
-              edit kiya jaata hai, aur thread mein note chhod diya jaata hai.
+              Upload se private data hata diya jaata hai, ya galat jagah wala
+              material sahi section mein move kiya jaata hai.
             </p>
           </div>
           <div>
             <span className="enforcementStep">Dobara</span>
             <h3>Review ke liye hold</h3>
             <p>
-              Uploads aur nayi threads dikhne se pehle review ke liye hold hoti
-              hain. Baaki jagah padh aur reply kar sakte ho.
+              Naye submissions dikhne se pehle review ke liye hold hoti hain.
+              Library browse karna band nahi hota.
             </p>
           </div>
           <div>
@@ -101,10 +109,10 @@ export default function Guidelines() {
       <div className="noticeCard">
         <Icon name="flag" size={22} />
         <div>
-          <strong>Kuch rules tod raha hai?</strong>
+          <strong>Kuch galat material dikh raha hai?</strong>
           <p>
-            Post ke report link se batao. Likh rahe ho to link daalo — link wali
-            reports ek din mein handle hoti hain.
+            Contact page se batao. Likh rahe ho to paper ka link daalo — link
+            wali reports ek din mein handle hoti hain.
           </p>
         </div>
         <Link to="/contact" className="button button--ghost">

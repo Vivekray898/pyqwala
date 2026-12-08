@@ -33,8 +33,8 @@ export default function Privacy() {
             avatar. Password Google handle karta hai — hum use kabhi nahi dekhte.
           </li>
           <li>
-            <strong>Tum kya post karte ho:</strong> discussions, replies,
-            reports aur saved threads.
+            <strong>Tum kya post karte ho:</strong> papers, requests,
+            reports aur saved papers.
           </li>
           <li>
             <strong>Session cookies:</strong> bas itna ki tum logged in raho.
@@ -55,8 +55,8 @@ export default function Privacy() {
             Tumhare contacts, location history, ya doosri sites pe activity.
           </li>
           <li>
-            Private messages moderators nahi padhte. Reports mein public post
-            quote ho sakta hai, private kabhi nahi.
+            Private messages moderators nahi padhte. Reports mein tumhara
+            likha hua message dikhta hai, private kabhi nahi.
           </li>
         </ul>
       </section>
@@ -68,12 +68,12 @@ export default function Privacy() {
             <strong>Profile edit karo</strong> apni space se, kabhi bhi.
           </li>
           <li>
-            <strong>Reply delete karo</strong> post menu se. Delete karne ke baad
-            public forum mein copy nahi rehti.
+            <strong>Submitted paper hatao</strong> — pending paper reject hote hi
+            PDF delete ho jaati hai.
           </li>
           <li>
-            <strong>Account deletion request</strong> contact page se. Posts ek
-            din mein disassociate ho jaate hain.
+            <strong>Account deletion request</strong> contact page se. Tumhari
+            submissions profile se disassociate ho jaate hain.
           </li>
         </ul>
         <div className="proseActions">
@@ -95,8 +95,8 @@ export default function Privacy() {
           jaate hain taaki repeat behaviour review ho sake.
         </p>
         <p>
-          Agar kisi post mein tumhari personal info hai, to link ke saath report
-          karo. Check hone tak post hata di jayegi — baad mein nahi.
+          Agar kisi paper ya request mein tumhari personal info hai, to link ke
+          saath report karo. Check hone tak woh hata di jayegi — baad mein nahi.
         </p>
       </section>
 

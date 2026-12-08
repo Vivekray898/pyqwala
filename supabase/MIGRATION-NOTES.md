@@ -1,0 +1,93 @@
+# Migration notes — Forum removal → Request form (2026-12-08)
+
+Forum is being removed from the whole site (frontend, backend, Supabase) and
+replaced by one simple anonymous **Request** form (`/request` → `requests`
+table → moderator/admin queue with Done / Delete).
+
+## 1. Backup
+
+`supabase/backups/forum-backup-2026-12-08.sql` — schema of every forum table
+plus row dumps. Row counts at backup time: **all five tables empty (0 rows)**.
+
+## 2. Forum tables dropped from Supabase (migration `0008_drop_forum_add_requests.sql`)
+
+| Table | Created by | Rows at backup | Why it goes |
+|---|---|---|---|
+| `topics` | 0002 | 0 | discussion threads |
+| `replies` | 0001 | 0 | thread replies/comments |
+| `bookmarks` | 0002 | 0 | "saved discussions" |
+| `topic_flags` | 0001 | 0 | pin/lock seeded topics |
+| `reports` | 0001 | 0 | report queue for topics/replies only (`target_type in ('topic','reply')`) |
+
+**Kept untouched:** `profiles`, `papers`, `paper_years`, `paper_subjects`,
+`paper_semesters`, `paper_courses`, `saved_papers`, `paper_rejections`,
+`submit_events`, `mod_log`, `site_settings`.
+
+Also dropped with the tables: their RLS policies, indexes, grants, the
+triggers `topics_touch` / `replies_touch`, and the functions
+`topics_touch()`, `replies_touch()`, `increment_topic_view(uuid)`.
+`mod_log` stays (it also logs paper moderation); request actions will reuse it.
+
+## 3. New `requests` table (same migration)
+
+`id, type ('pyq'|'syllabus'|'notes'|'other'), course, year, semester,
+subject, message, name, status ('pending'|'done'), device_id, created_at`.
+RLS: anyone may INSERT; SELECT / UPDATE / DELETE only for admin + moderator.
+No replies, comments, votes or file storage — text only, no R2.
+
+## 4. Frontend routes removed
+
+`/forum`, `/forum/*` (previous-papers, course-outlines, notes, semester-notes,
+lab-manuals, formula-sheets, handwritten, video-lectures, summaries,
+foreign-author, requests, shared-drives, templates, report, slug),
+`/category/*`, `/topic/*`, `/new` (NewDiscussion), `/leaderboard`,
+`/discover`. **All of them now redirect to Home** (the few old
+forum→library redirects pointed at forum slugs, so they go too).
+
+## 5. Frontend files removed
+
+- `src/pages/Forum.tsx`, `Topic.tsx`, `Category.tsx`, `NewDiscussion.tsx`,
+  `Discover.tsx`, `Leaderboard.tsx`
+- `src/lib/topics.ts` (forum/thread queries), `src/lib/following.ts`
+  (followed forums, only used by Forum.tsx)
+
+## 6. Frontend files edited
+
+- `src/Router.tsx` — routes + redirects
+- `src/App.tsx` — desktop nav, mobile drawer, "+" sheet, forumsActive logic
+- `src/pages/Home.tsx` — forum card + whole "Forum (optional)" section →
+  "Request karo" card
+- `src/pages/Search.tsx` — topics/threads removed from results and filters
+- `src/pages/Guidelines.tsx` — rewritten: PYQ/Syllabus/Notes/Request rules,
+  no forum rules
+- `src/pages/Staff.tsx` — kept (it lists admins/moderators from `profiles`,
+  not forum ranks); forum-flavoured copy replaced
+- `src/pages/Login.tsx`, `src/pages/Register.tsx`, `src/pages/Privacy.tsx`,
+  `src/pages/Contact.tsx` — forum copy updated
+- `src/auth/guards.tsx` — "Wapas forum pe" → Home
+- `src/components/UserMenu.tsx`, `src/App.tsx` drawer — "Discussion shuru karo"
+  → "Request karo"
+- `src/components/AuthShell.tsx` — login pitch points de-forumed
+- `src/components/Icon.tsx` — unused `reply` icon removed
+- `src/lib/format.ts` — comment wording
+- `src/seed.ts` — forum bundle (categories/forums/topics/posts/members
+  post-counts/activity/leaderboard) removed; only Staff page data +
+  footer links remain
+- `src/lib/pageTitle.ts`, `src/lib/supabase.ts` — forum titles and row types
+- `src/styles.css` — forum-only CSS blocks removed
+- `src/pages/panel/*` — already forum-free; Moderator/Admin gain the
+  Requests queue
+
+## 7. New files
+
+- `supabase/migrations/0008_drop_forum_add_requests.sql`
+- `src/lib/requests.ts` (browser side: submit via API, staff queue actions)
+- `src/pages/Request.tsx` (`/request`, one-screen anonymous form)
+- `src/pages/panel/RequestQueue.tsx` (Done / Delete list)
+- `POST /api/request/create` in `api/_handler.ts` (honeypot + device rate
+  limits, no file upload)
+
+## 8. How to apply
+
+Run `0008_drop_forum_add_requests.sql` in the Supabase dashboard SQL editor
+(same as previous migrations). It is idempotent.

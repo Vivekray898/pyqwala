@@ -49,7 +49,7 @@ function ProfileUnavailable({ message }: { message: string | null }) {
             Logout
           </button>
           <Link to="/" className="button button--ghost">
-            Wapas forum pe
+            Home pe wapas jao
           </Link>
         </div>
       </div>

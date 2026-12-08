@@ -19,13 +19,12 @@ const drawerPrimary = [
   { to: "/pyqs", label: "PYQs", icon: "book" as const },
   { to: "/syllabus", label: "Syllabus", icon: "cap" as const },
   { to: "/notes", label: "Notes", icon: "book" as const },
-  { to: "/#forum", label: "Forum", icon: "grid" as const },
+  { to: "/request", label: "Request", icon: "help" as const },
   { to: "/submit-paper", label: "Paper bhejo", icon: "upload" as const },
   { to: "/search", label: "Search", icon: "search" as const },
 ];
 
 const drawerCommunity = [
-  { to: "/leaderboard", label: "Leaderboard", icon: "spark" as const },
   { to: "/staff", label: "Community team", icon: "users" as const },
   { to: "/guidelines", label: "Guidelines", icon: "book" as const },
   { to: "/contact", label: "Contact & reports", icon: "mail" as const },
@@ -148,11 +147,7 @@ export default function App() {
     setDrawerOpen(false);
   };
 
-  const forumsActive =
-    path.startsWith("/category") ||
-    path.startsWith("/forum") ||
-    path.startsWith("/topic") ||
-    path === "/new";
+  const requestActive = path === "/request";
   const youActive =
     path.startsWith("/panel") ||
     path.startsWith("/admin") ||
@@ -164,7 +159,7 @@ export default function App() {
   const sheetItems = [
     { to: "/notes", label: "Notes", icon: "book" as const, active: path.startsWith("/notes") },
     { to: "/submit-paper", label: "Paper bhejo", icon: "upload" as const, active: path === "/submit-paper" },
-    { to: "/#forum", label: "Forum", icon: "message" as const, active: forumsActive },
+    { to: "/request", label: "Request", icon: "help" as const, active: requestActive },
     {
       to: youTo,
       label: session ? "Panel" : "Login",
@@ -235,14 +230,10 @@ export default function App() {
                   Notes
                 </NavLink>
                 <NavLink
-                  to="/#forum"
-                  className={() =>
-                    forumsActive || (path === "/" && location.hash === "#forum")
-                      ? "is-active"
-                      : ""
-                  }
+                  to="/request"
+                  className={({ isActive }) => (isActive ? "is-active" : "")}
                 >
-                  Forum
+                  Request
                 </NavLink>
               </nav>
 
@@ -327,15 +318,13 @@ export default function App() {
             <h2>Library</h2>
             <Link to="/pyqs">PYQs</Link>
             <Link to="/syllabus">Syllabus</Link>
-            <Link to="/#forum">Forum</Link>
-            <Link to="/new">Discussion shuru karo</Link>
+            <Link to="/request">Request karo</Link>
           </div>
 
           <div className="footerCol">
             <h2>Community</h2>
             <Link to="/guidelines">Guidelines</Link>
             <Link to="/staff">Community team</Link>
-            <Link to="/leaderboard">Leaderboard</Link>
             <Link to="/contact">Contact & reports</Link>
           </div>
 
@@ -503,11 +492,9 @@ export default function App() {
             <span className="drawer_label">Main pages</span>
             {drawerPrimary.map((item) => {
               const active =
-                item.to === "/#forum"
-                  ? path === "/" && location.hash === "#forum"
-                  : item.to === "/"
-                    ? path === "/" && !location.hash
-                    : path === item.to || path.startsWith(`${item.to}/`);
+                item.to === "/"
+                  ? path === "/" && !location.hash
+                  : path === item.to || path.startsWith(`${item.to}/`);
               return (
                 <Link
                   key={item.to}
@@ -533,12 +520,12 @@ export default function App() {
                   <Icon name="user" size={18} /> Tumhari space
                 </Link>
                 <Link
-                  to="/new"
-                  className={path === "/new" ? "is-active" : undefined}
-                  aria-current={path === "/new" ? "page" : undefined}
+                  to="/request"
+                  className={path === "/request" ? "is-active" : undefined}
+                  aria-current={path === "/request" ? "page" : undefined}
                   onClick={() => setDrawerOpen(false)}
                 >
-                  <Icon name="plus" size={18} /> Discussion shuru karo
+                  <Icon name="help" size={18} /> Request karo
                 </Link>
                 {profile.role === "moderator" || profile.role === "admin" ? (
                   <Link

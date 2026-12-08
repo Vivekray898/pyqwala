@@ -7,7 +7,7 @@ const LABELS: Record<string, string> = {
   minute: "min",
 };
 
-/** Compact Hinglish timestamps for activity rows and topic lists. */
+/** Compact Hinglish timestamps for submission rows and paper lists. */
 export function timeAgo(input: string | Date): string {
   const date = input instanceof Date ? input : new Date(input);
   const seconds = Math.round((date.getTime() - Date.now()) / 1000);

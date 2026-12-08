@@ -5,6 +5,7 @@ import { useAuth } from "../../auth/AuthProvider";
 import { loadAdminStats, type AdminPaperRow } from "../../lib/papers";
 import { PanelIntro, PanelPage, PanelStat } from "./paperUi";
 import PendingSubmissions from "./PendingSubmissions";
+import RequestQueue from "./RequestQueue";
 
 export default function ModeratorPanel() {
   const { profile } = useAuth();
@@ -48,6 +49,8 @@ export default function ModeratorPanel() {
       </PanelIntro>
 
       <PendingSubmissions onDone={handleDone} />
+
+      <RequestQueue />
 
       <div className="panelFootLinks">
         <Link to="/admin/papers" className="button button--ghost">

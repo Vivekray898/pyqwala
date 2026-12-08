@@ -42,16 +42,16 @@ export default function Register() {
             </span>
             <div>
               <strong>Jo kaam ka hai wo save karo</strong>
-              <p>Exams se pehle notes aur threads bookmark karo.</p>
+              <p>Exams se pehle papers save karo aur ek jagah rakho.</p>
             </div>
           </li>
           <li>
             <span className="authBenefitIcon">
-              <Icon name="reply" size={17} />
+              <Icon name="upload" size={17} />
             </span>
             <div>
-              <strong>Pucho aur jawab do</strong>
-              <p>Questions post karo, jo chala share karo, aur reputation banao.</p>
+              <strong>Paper bhejo, request karo</strong>
+              <p>Apne submissions track karo aur requests ka status dekho.</p>
             </div>
           </li>
           <li>
@@ -60,7 +60,7 @@ export default function Register() {
             </span>
             <div>
               <strong>Students khud moderate karte hain</strong>
-              <p>Real log space ko useful, kind aur on-topic rakhte hain.</p>
+              <p>Real log submissions aur requests clean rakhte hain.</p>
             </div>
           </li>
         </ul>

@@ -12,6 +12,7 @@ import {
   PanelPage,
   PanelStat,
 } from "./paperUi";
+import RequestQueue from "./RequestQueue";
 
 export default function AdminPanel() {
   const { profile } = useAuth();
@@ -86,6 +87,8 @@ export default function AdminPanel() {
           />
         </div>
       )}
+
+      <RequestQueue />
 
       {storage && (
         <section className="r2Box" aria-labelledby="r2-title">
