@@ -10,38 +10,5 @@
       "path": "/api/cron/expire",
       "schedule": "0 3 * * *"
     }
-  ],
-  "functions": {
-    "api/submit/prepare.ts": {
-      "memory": 1024,
-      "maxDuration": 30
-    },
-    "api/submit/create.ts": {
-      "memory": 1024,
-      "maxDuration": 30
-    },
-    "api/staff/moderate.ts": {
-      "memory": 1024,
-      "maxDuration": 30
-    },
-    "api/staff/storage.ts": {
-      "memory": 1024,
-      "maxDuration": 30
-    },
-    "api/staff/file.ts": {
-      "memory": 1024,
-      "maxDuration": 30
-    },
-    "api/files/[id].ts": {
-      "memory": 1024,
-      "maxDuration": 30
-    },
-    "api/cron/expire.ts": {
-      "memory": 1024,
-      "maxDuration": 30
-    },
-    "api/ping.ts": {
-      "memory": 128
-    }
-  }
+  ]
 }
