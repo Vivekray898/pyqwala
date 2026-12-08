@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth/AuthProvider";
 import Avatar from "./components/Avatar";
@@ -340,31 +340,39 @@ export default function App() {
         </div>
       </footer>
 
-      {sheetOpen && (
-        <>
-          <button
-            type="button"
-            className="tabSheet_scrim"
-            aria-label="Menu band karo"
+      {/* The "+" opens a radial menu: four round buttons fanned out in an
+          arc above the FAB. Always mounted so the pop-out can animate both
+          ways; closed state hides everything (opacity + visibility). */}
+      <div
+        className={`tabArc${sheetOpen ? " is-open" : ""}`}
+        role="menu"
+        aria-label="Aur options"
+        aria-hidden={!sheetOpen}
+      >
+        <button
+          type="button"
+          className="tabArc_scrim"
+          aria-label="Menu band karo"
+          tabIndex={sheetOpen ? 0 : -1}
+          onClick={() => setSheetOpen(false)}
+        />
+        {sheetItems.map((item, index) => (
+          <Link
+            key={item.label}
+            to={item.to}
+            role="menuitem"
+            tabIndex={sheetOpen ? 0 : -1}
+            className="tabArc_item"
+            style={{ "--i": index } as CSSProperties}
             onClick={() => setSheetOpen(false)}
-          />
-          <div className="tabSheet" role="menu" aria-label="Aur options">
-            {sheetItems.map((item) => (
-              <Link
-                key={item.label}
-                to={item.to}
-                role="menuitem"
-                className={`tabSheet_row${item.active ? " is-active" : ""}`}
-                onClick={() => setSheetOpen(false)}
-              >
-                <Icon name={item.icon} size={20} />
-                <span>{item.label}</span>
-                <Icon name="chevron-right" size={17} />
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
+          >
+            <span className={`tabArc_btn${item.active ? " is-active" : ""}`}>
+              <Icon name={item.icon} size={21} />
+            </span>
+            <span className="tabArc_label">{item.label}</span>
+          </Link>
+        ))}
+      </div>
 
       <nav className="tabBar" aria-label="Mobile">
         <NavLink
@@ -389,7 +397,7 @@ export default function App() {
           aria-label={sheetOpen ? "Menu band karo" : "Aur options kholo"}
           onClick={() => setSheetOpen((open) => !open)}
         >
-          <Icon name={sheetOpen ? "close" : "plus"} size={21} />
+          <Icon name="plus" size={22} />
         </button>
         <NavLink
           to="/syllabus"

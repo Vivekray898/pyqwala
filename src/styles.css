@@ -4787,158 +4787,6 @@ mark {
   line-height: 1.6;
 }
 
-/* Home hero + header + bottom bar entry points */
-
-.libHero_give {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: 14px;
-  min-height: 56px;
-  padding: 0 20px;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: 15.5px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: border-color 0.18s var(--ease), background 0.18s var(--ease),
-    color 0.18s var(--ease);
-}
-
-.libHero_give:hover {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  color: var(--brand);
-  text-decoration: none;
-}
-
-.headerGive {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--brand);
-  border-radius: var(--radius);
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-size: 13.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.headerGive:hover {
-  background: var(--brand);
-  color: var(--brand-ink);
-  text-decoration: none;
-}
-
-.tabBar .tabFab {
-  align-self: center;
-  justify-self: center;
-  width: 54px;
-  height: 54px;
-  padding: 0;
-  margin-top: -22px;
-  border: 4px solid var(--surface);
-  border-radius: 50%;
-  background: var(--brand);
-  color: var(--brand-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 18px rgba(10, 14, 22, 0.24);
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.tabBar .tabFab:hover {
-  background: color-mix(in srgb, var(--brand) 88%, #000);
-}
-
-.tabBar .tabFab:active {
-  transform: scale(0.94);
-}
-
-.tabSheet_scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 49;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: default;
-}
-
-.tabSheet {
-  position: fixed;
-  right: 12px;
-  bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom));
-  left: 12px;
-  z-index: 51;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md, 16px);
-  background: var(--surface);
-  box-shadow: 0 18px 40px rgba(10, 14, 22, 0.28);
-  animation: tabSheetIn 0.16s ease;
-  transform-origin: bottom center;
-}
-
-@keyframes tabSheetIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.tabSheet_row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 54px;
-  padding: 0 16px;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.tabSheet_row + .tabSheet_row {
-  border-top: 1px solid var(--line);
-}
-
-.tabSheet_row svg:first-child {
-  color: var(--faint);
-}
-
-.tabSheet_row:hover {
-  background: var(--surface-2);
-  text-decoration: none;
-}
-
-.tabSheet_row.is-active {
-  color: var(--brand);
-}
-
-.tabSheet_row.is-active svg:first-child {
-  color: var(--brand);
-}
-
-.tabSheet_row svg:last-child {
-  margin-left: auto;
-  color: var(--faint);
-}
-
 @media (max-width: 560px) {
   .submitPage {
     padding: 18px 0 32px;
@@ -5603,4 +5451,137 @@ mark {
   color: var(--faint);
   font-size: 13px;
   font-weight: 500;
+}
+
+/* ------------------------------------------------------------
+   Radial "+" menu — four round buttons fanned in an arc above the FAB
+   ------------------------------------------------------------ */
+.tabArc {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  pointer-events: none;
+}
+
+.tabArc_scrim {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.tabArc.is-open .tabArc_scrim {
+  pointer-events: auto;
+}
+
+.tabArc_item {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 30px);
+  z-index: 51;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(calc(-50% + var(--dx) * 0.25), calc(var(--dy) * 0.25)) scale(0.3);
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.18s ease,
+    visibility 0s linear 0.3s;
+}
+
+.tabArc.is-open .tabArc_item {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(1);
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.18s ease,
+    visibility 0s;
+  transition-delay: calc(var(--i) * 50ms);
+}
+
+/* arc geometry: 4 stops at -66 / -22 / +22 / +66 degrees, radius 104px */
+.tabArc_item:nth-child(2) { --dx: -95px; --dy: -44px; }
+.tabArc_item:nth-child(3) { --dx: -39px; --dy: -98px; }
+.tabArc_item:nth-child(4) { --dx: 39px;  --dy: -98px; }
+.tabArc_item:nth-child(5) { --dx: 95px;  --dy: -44px; }
+
+.tabArc_btn {
+  display: flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--brand) 36%, var(--line));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  color: var(--ink-2);
+  box-shadow: 0 10px 24px rgba(10, 14, 22, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.2s ease;
+}
+
+.tabArc.is-open .tabArc_btn {
+  box-shadow:
+    0 10px 24px rgba(10, 14, 22, 0.35),
+    0 0 16px color-mix(in srgb, var(--brand) 26%, transparent);
+}
+
+.tabArc_btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.tabArc_btn.is-active {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 16%, var(--surface));
+  color: var(--brand);
+}
+
+.tabArc_label {
+  max-width: 76px;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(10, 14, 22, 0.55);
+}
+
+/* very small screens: tighter radius, slightly smaller round buttons */
+@media (max-width: 380px) {
+  .tabArc_item:nth-child(2) { --dx: -84px; --dy: -38px; }
+  .tabArc_item:nth-child(3) { --dx: -34px; --dy: -86px; }
+  .tabArc_item:nth-child(4) { --dx: 34px;  --dy: -86px; }
+  .tabArc_item:nth-child(5) { --dx: 84px;  --dy: -38px; }
+
+  .tabArc_btn {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* FAB: plus rotates into an X, soft glow while the menu is open */
+.tabBar .tabFab svg {
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tabBar .tabFab.is-open svg {
+  transform: rotate(45deg);
+}
+
+.tabBar .tabFab.is-open {
+  box-shadow:
+    0 6px 18px rgba(10, 14, 22, 0.24),
+    0 0 20px color-mix(in srgb, var(--brand) 38%, transparent);
 }
