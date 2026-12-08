@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { useAuth } from "../../auth/AuthProvider";
 import { loadAdminStats, type AdminPaperRow } from "../../lib/papers";
 import { PanelIntro, PanelPage, PanelStat } from "./paperUi";
 import PendingSubmissions from "./PendingSubmissions";
+import ModeratorPublished from "./ModeratorPublished";
 import RequestQueue from "./RequestQueue";
 
 export default function ModeratorPanel() {
   const { profile } = useAuth();
-  const [stats, setStats] = useState<{ pending: number; pendingToday: number } | null>(null);
+  const [stats, setStats] = useState<{ pending: number; published: number; pendingToday: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -50,14 +50,17 @@ export default function ModeratorPanel() {
 
       <PendingSubmissions onDone={handleDone} />
 
-      <RequestQueue />
+      <ModeratorPublished
+        onChanged={() =>
+          setStats((current) =>
+            current
+              ? { ...current, pending: current.pending + 1, published: Math.max(0, current.published - 1) }
+              : current
+          )
+        }
+      />
 
-      <div className="panelFootLinks">
-        <Link to="/admin/papers" className="button button--ghost">
-          <Icon name="book" size={16} />
-          Saare papers
-        </Link>
-      </div>
+      <RequestQueue />
 
       <p className="libHint panelHint">
         <Icon name="lock" size={14} />

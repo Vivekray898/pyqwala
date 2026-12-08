@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { useAuth } from "../../auth/AuthProvider";
 import {
+  kindLabel,
   loadMySubmissions,
   loadRejectionReasons,
   loadSavedPapers,
@@ -11,6 +12,7 @@ import {
   type Paper,
   type SavedPaper,
 } from "../../lib/papers";
+import { withdrawOwnSubmission } from "../../lib/submitPaper";
 import {
   PanelError,
   PanelIntro,
@@ -27,6 +29,7 @@ export default function UserPanel() {
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [withdrawing, setWithdrawing] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session?.user.id) return;
@@ -69,6 +72,26 @@ export default function UserPanel() {
   }
 
   const pending = mine?.filter((paper) => paper.status === "pending").length ?? 0;
+
+  async function withdraw(paper: Paper) {
+    setWithdrawing(paper.id);
+    setError(null);
+    try {
+      await withdrawOwnSubmission(paper.id);
+      setMine((current) => (current ?? []).filter((row) => row.id !== paper.id));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Withdraw nahi hua");
+    } finally {
+      setWithdrawing(null);
+    }
+  }
+
+  const myStatusLabel = (status: Paper["status"]) =>
+    status === "pending"
+      ? "Pending - admin check kar raha hai"
+      : status === "published"
+        ? "Approved - site pe live hai"
+        : "Rejected";
 
   return (
     <PanelPage
@@ -126,10 +149,11 @@ export default function UserPanel() {
                   <article className="panelPaper" key={paper.id}>
                     <div className="panelPaper_main">
                       <div className="panelPaper_tags">
-                        <StatusPill status={paper.status} />
-                        <span className="libTag">
-                          {paper.kind === "pyq" ? "PYQ" : "Syllabus"}
-                        </span>
+                        <StatusPill
+                          status={paper.status}
+                          label={myStatusLabel(paper.status)}
+                        />
+                        <span className="libTag">{kindLabel(paper.kind)}</span>
                         <span className="libTag">
                           {paper.type === "file" ? "PDF" : "Drive"}
                         </span>
@@ -154,6 +178,17 @@ export default function UserPanel() {
                         <Icon name="eye" size={15} />
                         Dekho
                       </Link>
+                      {paper.status === "pending" && (
+                        <button
+                          type="button"
+                          className="button button--ghost button--sm panelDanger"
+                          onClick={() => void withdraw(paper)}
+                          disabled={withdrawing === paper.id}
+                        >
+                          <Icon name="trash" size={15} />
+                          Withdraw
+                        </button>
+                      )}
                     </div>
                   </article>
                 ))}

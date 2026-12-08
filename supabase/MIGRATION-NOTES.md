@@ -102,3 +102,33 @@ The Request form was simplified to detail + optional naam only:
 Run `0008_drop_forum_add_requests.sql` and then
 `0009_request_type_optional.sql` in the Supabase dashboard SQL editor
 (same as previous migrations). Both are idempotent.
+
+## 10. Migration `0010_notes_staff_powers.sql` (applies on top of 0009)
+
+Refine pass for the three libraries. **0007 was never applied to the live
+project**, so 0010 re-applies the 0007 essentials idempotently and adds:
+
+- `papers.kind` accepts `'notes'`; `papers_year_shape` treats notes like
+  PYQ (year required). `submit_events.kind` accepts `'notes'`.
+- **Bug fix:** the live "guests submit pending papers" policy rejected
+  every anonymous insert (even PYQ). 0010 drops and recreates it with the
+  notes branch: anon can insert only `status='pending'`, unattributed,
+  file XOR drive. Plus `grant insert on public.papers to anon`.
+- `paper_library_meta()` now reports notes totals/counts (Home stats,
+  /notes counts, subject counts become real).
+- `papers.needs_admin_review boolean not null default false` — the flag a
+  moderator sets on a published paper they may not delete themselves; the
+  admin sees the badge and deletes it (with R2 cleanup).
+- `paper_admin_stats()` now also returns `pendingPyq`, `pendingSyllabus`,
+  `pendingNotes` for the queue header ("Pending: X PYQ, Y Syllabus, Z Notes").
+- Notes need **no new table and no new RLS policy**: they are `kind='notes'`
+  rows in `papers` under the same matrix — anon inserts pending only,
+  everyone reads `published`, the submitter reads their own rows,
+  moderators read/update everything, and only admin can delete a
+  published row.
+
+## 11. How to apply
+
+Run `0010_notes_staff_powers.sql` in the Supabase dashboard SQL editor
+(same as previous migrations). It is idempotent — safe even if 0007 gets
+applied later. Nothing else needs to run before it.

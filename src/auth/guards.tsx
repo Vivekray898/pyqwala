@@ -79,7 +79,30 @@ export function RequireRole({
   if (!session) return <Navigate to="/login" replace />;
   if (!profile) return <ProfileUnavailable message={profileError} />;
   if (ROLE_RANK[profile.role] < ROLE_RANK[min]) {
-    return <Navigate to="/panel" replace />;
+    return (
+      <div className="container">
+        <div className="emptyState">
+          <div className="emptyState_icon">
+            <Icon name="lock" size={24} />
+          </div>
+          <h1>Yeh page tumhare liye nahi hai</h1>
+          <p>
+            {min === "admin"
+              ? "Yeh section sirf admin ke liye hai. Moderator ya user isse nahi khol sakte."
+              : "Yeh section sirf moderator aur admin ke liye hai."}{" "}
+            Agar lagta hai ki yeh galti se hai, to admin se baat karo.
+          </p>
+          <div className="emptyState_actions">
+            <Link to="/" className="button button--primary">
+              Home pe jao
+            </Link>
+            <Link to="/panel" className="button button--ghost">
+              Mera panel
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
   return <>{children}</>;
 }

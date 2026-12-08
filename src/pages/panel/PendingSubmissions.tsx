@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import Icon from "../../components/Icon";
 import { useAuth } from "../../auth/AuthProvider";
 import {
+  bulkApprovePapers,
   kindLabel,
+  loadAdminStats,
   loadPendingPapers,
+  patchPaperMeta,
   semesterLabel,
   type AdminPaperRow,
   type PaperKind,
@@ -14,23 +17,58 @@ type Props = {
   /** Tell the parent a paper left the queue, so counters can update. */
   onDone?: (paper: AdminPaperRow, action: "approve" | "reject" | "delete") => void;
   compact?: boolean;
+  /** Admin-only extra power: tick cards and approve them in one go. */
+  allowBulk?: boolean;
 };
 
 /**
  * "⏳ Approval ke liye pending" — the queue for anonymous submissions.
  * Shared by /moderator and /admin/papers so both see the same cards, the same
- * PYQ/Syllabus filter and the same big Approve / Reject buttons.
+ * PYQ/Syllabus/Notes filter, the same big Approve / Reject buttons, inline
+ * metadata edit and title/subject search. Bulk approve is admin-only.
  */
-export default function PendingSubmissions({ onDone, compact = false }: Props) {
+export default function PendingSubmissions({
+  onDone,
+  compact = false,
+  allowBulk = false,
+}: Props) {
   const { session, loading: authLoading } = useAuth();
   const [kind, setKind] = useState<PaperKind | "all">("all");
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
   const [papers, setPapers] = useState<AdminPaperRow[] | null>(null);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState<{ pyq: number; syllabus: number; notes: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState({ title: "", course: "", year: "", semester: "", subject: "" });
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearch(query.trim()), 400);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
+    if (!session) return;
+    let alive = true;
+    loadAdminStats()
+      .then((stats) => {
+        if (!alive) return;
+        setCounts({ pyq: stats.pendingPyq, syllabus: stats.pendingSyllabus, notes: stats.pendingNotes });
+      })
+      .catch(() => {
+        /* counts are cosmetic; the queue itself still works */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [session?.user.id]);
 
   // Pending rows are staff-only under RLS, so the first fetch must wait for the
   // session to come back from storage — otherwise the queue looks empty.
@@ -44,11 +82,12 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
     let alive = true;
     setPapers(null);
     setError(null);
-    loadPendingPapers(0, true, kind === "all" ? undefined : kind)
+    loadPendingPapers(0, true, kind === "all" ? undefined : kind, search)
       .then((page) => {
         if (!alive) return;
         setPapers(page.papers);
         setTotal(page.total);
+        setChecked(new Set());
       })
       .catch((cause) => {
         if (!alive) return;
@@ -57,7 +96,7 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
     return () => {
       alive = false;
     };
-  }, [kind, authLoading, session?.user.id]);
+  }, [kind, search, authLoading, session?.user.id]);
 
   async function loadMore() {
     if (!papers || papers.length >= total || loadingMore) return;
@@ -66,7 +105,8 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
       const page = await loadPendingPapers(
         papers.length,
         false,
-        kind === "all" ? undefined : kind
+        kind === "all" ? undefined : kind,
+        search
       );
       setPapers((current) => [...(current ?? []), ...page.papers]);
       setTotal(page.total);
@@ -101,6 +141,76 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
     }
   }
 
+  function startEdit(paper: AdminPaperRow) {
+    setEditingId(paper.id);
+    setDraft({
+      title: paper.title,
+      course: paper.course,
+      year: paper.year ? String(paper.year) : "",
+      semester: String(paper.semester),
+      subject: paper.subject,
+    });
+  }
+
+  async function saveEdit(paper: AdminPaperRow) {
+    setBusyId(paper.id);
+    setError(null);
+    try {
+      await patchPaperMeta(paper.id, {
+        title: draft.title.trim(),
+        course: draft.course.trim(),
+        year: draft.year ? Number(draft.year) : null,
+        semester: Number(draft.semester),
+        subject: draft.subject.trim(),
+      });
+      setPapers((current) =>
+        (current ?? []).map((row) =>
+          row.id === paper.id
+            ? {
+                ...row,
+                title: draft.title.trim(),
+                course: draft.course.trim(),
+                year: draft.year ? Number(draft.year) : null,
+                semester: Number(draft.semester),
+                subject: draft.subject.trim(),
+              }
+            : row
+        )
+      );
+      setEditingId(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Edit save nahi hua");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  function toggleChecked(id: string) {
+    setChecked((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function approveChecked() {
+    const ids = [...checked];
+    if (ids.length === 0) return;
+    setBulkBusy(true);
+    setError(null);
+    try {
+      await bulkApprovePapers(ids);
+      setPapers((current) => (current ?? []).filter((row) => !ids.includes(row.id)));
+      setTotal((current) => Math.max(0, current - ids.length));
+      setChecked(new Set());
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Bulk approve nahi hua");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   async function openFile(paper: AdminPaperRow) {
     setError(null);
     try {
@@ -125,6 +235,23 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
         <h2 id="pending-title">⏳ Approval ke liye pending</h2>
         <span className="pendingBlock_count">{total}</span>
       </div>
+
+      {counts && (
+        <p className="pendingBlock_counts">
+          Pending: {counts.pyq} PYQ, {counts.syllabus} Syllabus, {counts.notes} Notes
+        </p>
+      )}
+
+      <label className="panelSearch pendingBlock_search">
+        <Icon name="search" size={18} />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Title ya subject dhundo…"
+          aria-label="Pending papers search karo"
+        />
+      </label>
 
       <div className="chipRow pendingBlock_filter">
         <button
@@ -157,6 +284,20 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
         </button>
       </div>
 
+      {allowBulk && papers && papers.length > 0 && (
+        <div className="pendingBulk">
+          <button
+            type="button"
+            className="button button--primary button--sm"
+            onClick={() => void approveChecked()}
+            disabled={bulkBusy || checked.size === 0}
+          >
+            <Icon name="check" size={15} />
+            {checked.size > 0 ? `${checked.size} approve karo` : "Select karo"}
+          </button>
+        </div>
+      )}
+
       {error && <p className="formError">{error}</p>}
 
       {!papers ? (
@@ -169,6 +310,16 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
         <div className="pendingList">
           {papers.map((paper) => (
             <article className="pendingCard" key={paper.id}>
+              {allowBulk && (
+                <label className="pendingCard_pick">
+                  <input
+                    type="checkbox"
+                    checked={checked.has(paper.id)}
+                    onChange={() => toggleChecked(paper.id)}
+                    aria-label={`${paper.title} select karo`}
+                  />
+                </label>
+              )}
               <div className="pendingCard_tags">
                 <span className={`pendingKind pendingKind--${paper.kind}`}>
                   {kindLabel(paper.kind)}
@@ -183,6 +334,79 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
                 </span>
               </div>
 
+              {editingId === paper.id ? (
+                <div className="pendingEdit">
+                  <label className="field">
+                    <span className="field_label">Title</span>
+                    <input
+                      className="input"
+                      value={draft.title}
+                      onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+                      maxLength={180}
+                    />
+                  </label>
+                  <div className="pendingEdit_row">
+                    <label className="field">
+                      <span className="field_label">Course</span>
+                      <input
+                        className="input"
+                        value={draft.course}
+                        onChange={(event) => setDraft({ ...draft, course: event.target.value })}
+                        maxLength={40}
+                      />
+                    </label>
+                    <label className="field">
+                      <span className="field_label">Year (blank = syllabus)</span>
+                      <input
+                        className="input"
+                        type="number"
+                        value={draft.year}
+                        onChange={(event) => setDraft({ ...draft, year: event.target.value })}
+                        min={2000}
+                        max={2100}
+                      />
+                    </label>
+                    <label className="field">
+                      <span className="field_label">Semester</span>
+                      <input
+                        className="input"
+                        type="number"
+                        value={draft.semester}
+                        onChange={(event) => setDraft({ ...draft, semester: event.target.value })}
+                        min={1}
+                        max={8}
+                      />
+                    </label>
+                  </div>
+                  <label className="field">
+                    <span className="field_label">Subject</span>
+                    <input
+                      className="input"
+                      value={draft.subject}
+                      onChange={(event) => setDraft({ ...draft, subject: event.target.value })}
+                      maxLength={80}
+                    />
+                  </label>
+                  <div className="pendingReject_actions">
+                    <button
+                      type="button"
+                      className="button button--primary button--sm"
+                      onClick={() => void saveEdit(paper)}
+                      disabled={busyId === paper.id}
+                    >
+                      Save karo
+                    </button>
+                    <button
+                      type="button"
+                      className="button button--ghost button--sm"
+                      onClick={() => setEditingId(null)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div>
               <strong className="pendingCard_title">{paper.title}</strong>
 
               <dl className="pendingCard_meta">
@@ -213,6 +437,8 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
                   <dd>{paper.submitter_name?.trim() || "Anonymous"}</dd>
                 </div>
               </dl>
+                </div>
+              )}
 
               <div className={`pendingCard_actions${compact ? " is-compact" : ""}`}>
                 <button
@@ -245,6 +471,17 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
                   <Icon name="close" size={16} />
                   Reject karo
                 </button>
+                {editingId === paper.id ? null : (
+                  <button
+                    type="button"
+                    className="pendingAction pendingAction--edit"
+                    onClick={() => startEdit(paper)}
+                    disabled={busyId === paper.id}
+                  >
+                    <Icon name="edit" size={16} />
+                    Edit
+                  </button>
+                )}
                 <button
                   type="button"
                   className="pendingAction pendingAction--del"

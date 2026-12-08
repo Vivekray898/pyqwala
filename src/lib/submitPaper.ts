@@ -290,6 +290,20 @@ export async function moderateSubmission(
   if (!response.ok) throw await readFailure(response);
 }
 
+/** A logged-in user withdraws their OWN pending submission. */
+export async function withdrawOwnSubmission(paperId: string): Promise<void> {
+  const token = await staffToken();
+  const response = await fetch("/api/paper/withdraw", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ paperId }),
+  });
+  if (!response.ok) throw await readFailure(response);
+}
+
 /** A 15-minute link to a pending PDF, for staff eyes only. */
 export async function staffPaperFileUrl(paperId: string): Promise<string> {
   const token = await staffToken();

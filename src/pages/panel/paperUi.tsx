@@ -473,6 +473,9 @@ export function PaperForm({
             <Chip active={kind === "syllabus"} onClick={() => setKind("syllabus")}>
               Syllabus
             </Chip>
+            <Chip active={kind === "notes"} onClick={() => setKind("notes")}>
+              Notes
+            </Chip>
           </div>
         </Field>
         {role !== "user" && (

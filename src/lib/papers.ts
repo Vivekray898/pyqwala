@@ -95,6 +95,7 @@ export type PaperListItem = Pick<
 export type AdminPaperRow = PaperListItem & {
   status: PaperStatus;
   created_at: string;
+  needs_admin_review?: boolean;
   submitter_name?: string | null;
   storage_provider?: "supabase" | "r2";
 };
@@ -267,7 +268,7 @@ function fail(message: string, cause?: { message?: string } | null): Error {
 
 const PUBLIC_COLUMNS =
   "id,course,year,semester,subject,title,kind,type,storage_path,drive_url,storage_provider";
-const ADMIN_COLUMNS = `${PUBLIC_COLUMNS},status,created_by,created_at,updated_at,submitter_name`;
+const ADMIN_COLUMNS = `${PUBLIC_COLUMNS},status,created_by,created_at,updated_at,submitter_name,needs_admin_review`;
 const PAGE_SIZE = 25;
 const PUBLIC_PAGE_SIZE = 50;
 
@@ -290,6 +291,8 @@ const rejectionInflight = new Map<string, Promise<Record<string, string>>>();
 const searchCache = new Map<string, PaperListItem[]>();
 const searchInflight = new Map<string, Promise<PaperListItem[]>>();
 const paperCache = new Map<string, Paper>();
+const staffPublishedCache = new Map<string, AdminPaperRow[]>();
+const staffPublishedInflight = new Map<string, Promise<AdminPaperRow[]>>();
 let adminStatsCache: Awaited<ReturnType<typeof loadAdminStats>> | null = null;
 let adminStatsInflight: ReturnType<typeof loadAdminStats> | null = null;
 
@@ -315,7 +318,8 @@ export function invalidatePaperCache(): void {
   paperCache.clear();
   adminStatsCache = null;
   adminStatsInflight = null;
-}
+
+  staffPublishedCache.clear();}
 
 /** Auth changes must never leak one member's cached panel rows to another. */
 export function clearPrivateDataCache(): void {
@@ -591,6 +595,9 @@ export async function loadAdminStats(force = false): Promise<{
   pending: number;
   published: number;
   pendingToday: number;
+  pendingPyq: number;
+  pendingSyllabus: number;
+  pendingNotes: number;
 }> {
   if (!force && adminStatsCache) return adminStatsCache;
   if (adminStatsInflight) return adminStatsInflight;
@@ -604,6 +611,9 @@ export async function loadAdminStats(force = false): Promise<{
       pending: raw.pending ?? 0,
       published: raw.published ?? 0,
       pendingToday: raw.pendingToday ?? 0,
+      pendingPyq: raw.pendingPyq ?? 0,
+      pendingSyllabus: raw.pendingSyllabus ?? 0,
+      pendingNotes: raw.pendingNotes ?? 0,
     };
     adminStatsCache = stats;
     return stats;
@@ -619,9 +629,11 @@ export async function loadAdminStats(force = false): Promise<{
 export async function loadPendingPapers(
   offset = 0,
   force = false,
-  kind?: PaperKind
+  kind?: PaperKind,
+  search?: string
 ): Promise<AdminPaperPage> {
-  const cacheKey = `${kind ?? "all"}|${offset}`;
+  const clean = search?.trim().replace(/[%,()]/g, " ").replace(/\s+/g, " ");
+  const cacheKey = `${kind ?? "all"}|${clean ?? ""}|${offset}`;
   const cached = pendingCache.get(cacheKey);
   if (!force && cached) return cached;
   const running = pendingInflight.get(cacheKey);
@@ -633,6 +645,9 @@ export async function loadPendingPapers(
       .select(ADMIN_COLUMNS, { count: "exact" })
       .eq("status", "pending");
     if (kind) query = query.eq("kind", kind);
+    if (clean) {
+      query = query.or(`title.ilike.%${clean}%,subject.ilike.%${clean}%`);
+    }
     const { data, error, count } = await query
       .order("created_at", { ascending: true })
       .range(offset, offset + PAGE_SIZE - 1);
@@ -855,6 +870,85 @@ export async function setPaperStatus(
   const { error } = await supabase.from("papers").update({ status }).eq("id", id);
   if (error) throw fail("Status change nahi hua", error);
   invalidatePaperCache();
+}
+
+/** Moderator/admin inline metadata fix on a queue card (RLS-guarded). */
+export async function patchPaperMeta(
+  id: string,
+  patch: Pick<Paper, "title" | "course" | "year" | "semester" | "subject">
+): Promise<void> {
+  const { error } = await supabase.from("papers").update(patch).eq("id", id);
+  if (error) throw fail("Paper update nahi hua", error);
+  invalidatePaperCache();
+}
+
+/** Admin-only bulk approve: one UPDATE for all selected ids. */
+export async function bulkApprovePapers(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const { error } = await supabase
+    .from("papers")
+    .update({ status: "published" })
+    .in("id", ids);
+  if (error) throw fail("Bulk approve nahi hua", error);
+  invalidatePaperCache();
+}
+
+/** Moderator raises / clears the "needs admin review" flag on a published paper. */
+export async function flagPaperForAdmin(id: string, flagged: boolean): Promise<void> {
+  const { error } = await supabase
+    .from("papers")
+    .update({ needs_admin_review: flagged })
+    .eq("id", id);
+  if (error) throw fail("Flag update nahi hua", error);
+  invalidatePaperCache();
+}
+
+export async function loadStaffPublishedPapers(
+  search?: string,
+  force = false
+): Promise<AdminPaperRow[]> {
+  const clean = search?.trim().replace(/[%,()]/g, " ").replace(/\s+/g, " ");
+  const key = clean ?? "";
+  const cached = staffPublishedCache.get(key);
+  if (!force && cached) return cached;
+  const running = staffPublishedInflight.get(key);
+  if (running) return running;
+
+  const pending = (async () => {
+    let query = supabase
+      .from("papers")
+      .select(ADMIN_COLUMNS)
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .range(0, PUBLIC_PAGE_SIZE - 1);
+    if (clean) {
+      query = query.or(`title.ilike.%${clean}%,subject.ilike.%${clean}%`);
+    }
+    let { data, error } = await query;
+    if (error && /needs_admin_review|PGRST204/i.test(error.message)) {
+      // Migration 0010 not applied yet — load without the flag column.
+      const columns = ADMIN_COLUMNS.replace(",needs_admin_review", "");
+      const retry = await supabase
+        .from("papers")
+        .select(columns)
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .range(0, PUBLIC_PAGE_SIZE - 1);
+      data = retry.data;
+      error = retry.error;
+    }
+    if (error) throw fail("Published papers load nahi hue", error);
+    const list = (data ?? []) as AdminPaperRow[];
+    staffPublishedCache.set(key, list);
+    return list;
+  })();
+
+  staffPublishedInflight.set(key, pending);
+  try {
+    return await pending;
+  } finally {
+    staffPublishedInflight.delete(key);
+  }
 }
 
 export async function rejectPaper(

@@ -712,6 +712,16 @@ async function handleModerate(req: IncomingMessage, body: Json): Promise<Json> {
   const paper = rows(found.data)[0];
   if (!paper) throw new HttpError(404, "not_found", "Paper nahi mila");
 
+  // RLS keeps moderators out of published papers for delete; this endpoint
+  // runs on the service key, so the same rule is enforced here explicitly.
+  if (action !== "approve" && paper.status === "published" && staff.role !== "admin") {
+    throw new HttpError(
+      403,
+      "forbidden",
+      "Published paper sirf admin delete kar sakta hai. 'Admin review' flag use karo."
+    );
+  }
+
   if (action === "approve") {
     const updated = await supabaseRest(`papers?id=eq.${encodeURIComponent(paperId)}`, {
       method: "PATCH",
@@ -764,6 +774,47 @@ async function handleModerate(req: IncomingMessage, body: Json): Promise<Json> {
   });
   if (deleted.status >= 400) throw new HttpError(500, "reject_failed", "Reject nahi hua");
   return { ok: true, status: hardDelete ? "deleted" : "rejected", fileDeleted };
+}
+
+/** A logged-in user may withdraw only their own pending submission. */
+async function handleWithdraw(req: IncomingMessage, body: Json): Promise<Json> {
+  const header = String(req.headers.authorization ?? "");
+  const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
+  if (!token || !SUPABASE_URL || !ANON_KEY) {
+    throw new HttpError(401, "unauthorized", "Login karke try karo");
+  }
+  const who = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: ANON_KEY, authorization: `Bearer ${token}` },
+  });
+  const user = (await who.json().catch(() => null)) as { id?: string } | null;
+  if (!who.ok || !user?.id) throw new HttpError(401, "unauthorized", "Login karke try karo");
+
+  const paperId = str(body.paperId, 64);
+  if (!paperId) throw new HttpError(400, "bad_paper", "Paper nahi mila");
+
+  const found = await supabaseRest(
+    `papers?select=id,title,type,storage_path,storage_provider,status,created_by&id=eq.${encodeURIComponent(paperId)}&limit=1`
+  );
+  const paper = rows(found.data)[0];
+  if (!paper) throw new HttpError(404, "not_found", "Paper nahi mila");
+  if (paper.created_by !== user.id) {
+    throw new HttpError(403, "forbidden", "Sirf apna submission hata sakte ho");
+  }
+  if (paper.status !== "pending") {
+    throw new HttpError(
+      403,
+      "forbidden",
+      "Approved paper wapas nahi le sakte. Admin se baat karo."
+    );
+  }
+
+  const storagePath = typeof paper.storage_path === "string" ? paper.storage_path : "";
+  if (paper.storage_provider === "r2" && storagePath) await r2Delete(storagePath);
+  await supabaseRest(`papers?id=eq.${encodeURIComponent(paperId)}`, {
+    method: "DELETE",
+    prefer: "return=minimal",
+  });
+  return { ok: true };
 }
 
 async function handleStorage(req: IncomingMessage): Promise<Json> {
@@ -885,6 +936,11 @@ export async function handleApiRequest(req: IncomingMessage, res: ServerResponse
       send(res, 200, await handleRequestCreate(await readJson(req)));
       return;
     }
+    if (path === "/api/paper/withdraw" && method === "POST") {
+      send(res, 200, await handleWithdraw(req, await readJson(req)));
+      return;
+    }
+
     if (path === "/api/staff/moderate" && method === "POST") {
       send(res, 200, await handleModerate(req, await readJson(req)));
       return;

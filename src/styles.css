@@ -4831,6 +4831,52 @@ mark {
   box-shadow: var(--shadow-xs);
 }
 
+
+.pendingBlock_counts {
+  margin: -6px 0 12px;
+  color: var(--faint);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pendingBlock_search {
+  margin-bottom: 12px;
+}
+
+.pendingBulk {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 12px;
+}
+
+.pendingCard_pick {
+  flex: 0 0 auto;
+  padding-top: 3px;
+}
+
+.pendingCard_pick input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand);
+}
+
+.pendingEdit {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.pendingEdit_row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.libTag--flag {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
 .pendingBlock_head {
   display: flex;
   align-items: center;

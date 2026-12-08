@@ -27,6 +27,7 @@ export default function AdminPapers() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
+  const [kind, setKind] = useState<"all" | "pyq" | "syllabus" | "notes">("all");
   const [course, setCourse] = useState("all");
   const [year, setYear] = useState<number | "all">("all");
   const [semester, setSemester] = useState<number | "all">("all");
@@ -52,6 +53,7 @@ export default function AdminPapers() {
     setError(null);
     loadAdminPapersPage({
       search,
+      kind: kind === "all" ? undefined : kind,
       course: course === "all" ? undefined : course,
       year: year === "all" ? null : year,
       semester: semester === "all" ? null : semester,
@@ -69,7 +71,7 @@ export default function AdminPapers() {
     return () => {
       alive = false;
     };
-  }, [search, course, year, semester]);
+  }, [search, course, year, semester, kind]);
 
   const courses = catalog?.courses.map((entry) => entry.code) ?? [];
   const years = catalog?.years.map((entry) => entry.year) ?? [];
@@ -160,6 +162,7 @@ export default function AdminPapers() {
 
       <PendingSubmissions
         compact
+        allowBulk
         onDone={(paper) => {
           // Approved rows turn into published papers — drop them from the list
           // below so "Publish" is not offered twice.
@@ -181,6 +184,22 @@ export default function AdminPapers() {
             aria-label="Papers search karo"
           />
         </label>
+
+        <div className="panelFilter">
+          <span className="field_label">Type</span>
+          <div className="chipRow">
+            {(["all", "pyq", "syllabus", "notes"] as const).map((entry) => (
+              <button
+                key={entry}
+                type="button"
+                className={`chip${kind === entry ? " is-active" : ""}`}
+                onClick={() => setKind(entry)}
+              >
+                {entry === "all" ? "Sab" : kindLabel(entry)}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="panelFilter">
           <span className="field_label">Course</span>
@@ -285,6 +304,9 @@ export default function AdminPapers() {
                       }
                     />
                     <span className="libTag">{kindLabel(paper.kind)}</span>
+                    {paper.needs_admin_review && (
+                      <span className="libTag libTag--flag">Admin review chahiye</span>
+                    )}
                     <span className="libTag">
                       {paper.type === "file" ? "PDF" : "Drive"}
                     </span>
