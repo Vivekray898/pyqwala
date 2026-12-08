@@ -29,7 +29,8 @@ export default function Home() {
         </p>
 
         <Link to="/submit-paper" className="libHero_give">
-          📤 Paper bhejo — bina login ke
+          <Icon name="upload" size={18} />
+          Paper bhejo — bina login ke
         </Link>
 
         <div className="libHero_cards">
@@ -66,7 +67,7 @@ export default function Home() {
               <Icon name="book" size={26} />
             </span>
             <span className="libHeroCard_text">
-              <strong>📝 Notes</strong>
+              <strong>Notes</strong>
               <span>Class notes aur study material. Seedha kholo.</span>
             </span>
             <span className="libHeroCard_cta">
@@ -134,7 +135,7 @@ export default function Home() {
               <Icon name="book" size={22} />
             </span>
             <span>
-              <strong>📝 Notes</strong>
+              <strong>Notes</strong>
               <span>Course → year → sem → subject</span>
             </span>
             <Icon name="arrow-right" size={18} />

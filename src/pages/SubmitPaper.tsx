@@ -288,7 +288,9 @@ export default function SubmitPaperPage() {
               onClick={() => chooseMode("file")}
               aria-pressed={mode === "file"}
             >
-              <span className="submitCard_icon">📤</span>
+              <span className="submitCard_icon">
+                <Icon name="upload" size={22} />
+              </span>
               <span className="submitCard_text">
                 <strong>PDF upload</strong>
                 <span>Max 5 MB · phone se bhi</span>

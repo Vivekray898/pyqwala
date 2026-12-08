@@ -20,7 +20,7 @@ const drawerPrimary = [
   { to: "/syllabus", label: "Syllabus", icon: "cap" as const },
   { to: "/notes", label: "Notes", icon: "book" as const },
   { to: "/#forum", label: "Forum", icon: "grid" as const },
-  { to: "/submit-paper", label: "Paper bhejo", icon: "send" as const },
+  { to: "/submit-paper", label: "Paper bhejo", icon: "upload" as const },
   { to: "/search", label: "Search", icon: "search" as const },
 ];
 
@@ -35,6 +35,7 @@ export default function App() {
   const [bannerOpen, setBannerOpen] = useState(true);
   const [announcement, setAnnouncement] = useState<SiteAnnouncement>(EMPTY_ANNOUNCEMENT);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -157,6 +158,24 @@ export default function App() {
     path.startsWith("/admin") ||
     path.startsWith("/moderator");
   const youTo = session ? "/panel" : "/login";
+
+  // The "+" sheet lists everything that does not fit in the 5-slot bar.
+  // It closes itself on any navigation so it never lingers on a new page.
+  const sheetItems = [
+    { to: "/notes", label: "Notes", icon: "book" as const, active: path.startsWith("/notes") },
+    { to: "/submit-paper", label: "Paper bhejo", icon: "upload" as const, active: path === "/submit-paper" },
+    { to: "/#forum", label: "Forum", icon: "message" as const, active: forumsActive },
+    {
+      to: youTo,
+      label: session ? "Panel" : "Login",
+      icon: "user" as const,
+      active: youActive,
+    },
+  ];
+
+  useEffect(() => {
+    setSheetOpen(false);
+  }, [path, location.search]);
   return (
     <div className="app">
       <a className="skipLink" href="#main">
@@ -246,7 +265,7 @@ export default function App() {
                   className="headerGive"
                   aria-label="Paper bhejo — bina login ke"
                 >
-                  <span aria-hidden="true">📤</span>
+                  <Icon name="upload" size={16} />
                   <span className="headerGive_label">Paper bhejo</span>
                 </Link>
 
@@ -332,6 +351,32 @@ export default function App() {
         </div>
       </footer>
 
+      {sheetOpen && (
+        <>
+          <button
+            type="button"
+            className="tabSheet_scrim"
+            aria-label="Menu band karo"
+            onClick={() => setSheetOpen(false)}
+          />
+          <div className="tabSheet" role="menu" aria-label="Aur options">
+            {sheetItems.map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                role="menuitem"
+                className={`tabSheet_row${item.active ? " is-active" : ""}`}
+                onClick={() => setSheetOpen(false)}
+              >
+                <Icon name={item.icon} size={20} />
+                <span>{item.label}</span>
+                <Icon name="chevron-right" size={17} />
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
       <nav className="tabBar" aria-label="Mobile">
         <NavLink
           to="/"
@@ -348,6 +393,15 @@ export default function App() {
           <Icon name="book" size={21} />
           <span>PYQs</span>
         </NavLink>
+        <button
+          type="button"
+          className={`tabFab${sheetOpen ? " is-open" : ""}`}
+          aria-expanded={sheetOpen}
+          aria-label={sheetOpen ? "Menu band karo" : "Aur options kholo"}
+          onClick={() => setSheetOpen((open) => !open)}
+        >
+          <Icon name={sheetOpen ? "close" : "plus"} size={21} />
+        </button>
         <NavLink
           to="/syllabus"
           className={({ isActive }) => (isActive ? "is-active" : "")}
@@ -356,26 +410,11 @@ export default function App() {
           <span>Syllabus</span>
         </NavLink>
         <NavLink
-          to="/notes"
-          className={({ isActive }) => (isActive ? "is-active" : "")}
-        >
-          <Icon name="book" size={21} />
-          <span>Notes</span>
-        </NavLink>
-        <NavLink to="/submit-paper" className="tabGive">
-          <span aria-hidden="true">📤</span>
-          <span>Bhejo</span>
-        </NavLink>
-        <NavLink
           to="/search"
           className={({ isActive }) => (isActive ? "is-active" : "")}
         >
           <Icon name="search" size={21} />
           <span>Search</span>
-        </NavLink>
-        <NavLink to={youTo} className={() => (youActive ? "is-active" : "")}>
-          <Icon name="user" size={21} />
-          <span>Panel</span>
         </NavLink>
       </nav>
 
