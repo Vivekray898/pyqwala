@@ -329,7 +329,7 @@ async function r2Usage(force = false): Promise<R2Usage> {
 // ------------------------------------------------------------
 
 type Submission = {
-  kind: "pyq" | "syllabus";
+  kind: "pyq" | "syllabus" | "notes";
   mode: "file" | "drive";
   course: string;
   year: number | null;
@@ -353,8 +353,15 @@ const DRIVE_HOSTS = [
 ];
 
 function parseSubmission(body: Json): Submission {
-  const kind = body.kind === "syllabus" ? "syllabus" : body.kind === "pyq" ? "pyq" : null;
-  if (!kind) throw new HttpError(400, "bad_kind", "Pehle chuno: PYQ ya Syllabus");
+  const kind =
+    body.kind === "syllabus"
+      ? "syllabus"
+      : body.kind === "pyq"
+        ? "pyq"
+        : body.kind === "notes"
+          ? "notes"
+          : null;
+  if (!kind) throw new HttpError(400, "bad_kind", "Pehle chuno: PYQ, Syllabus ya Notes");
 
   const mode = body.mode === "file" ? "file" : body.mode === "drive" ? "drive" : null;
   if (!mode) throw new HttpError(400, "bad_mode", "File ya link chuno");
@@ -371,7 +378,7 @@ function parseSubmission(body: Json): Submission {
   if (!subject) throw new HttpError(400, "bad_subject", "Subject chuno");
 
   let year: number | null = null;
-  if (kind === "pyq") {
+  if (kind === "pyq" || kind === "notes") {
     const parsed = Number(body.year);
     if (!Number.isInteger(parsed) || parsed < 2000 || parsed > 2100) {
       throw new HttpError(400, "bad_year", "Year chuno");
@@ -380,7 +387,13 @@ function parseSubmission(body: Json): Submission {
   }
 
   const title = str(body.title, 180);
-  if (title.length < 3) throw new HttpError(400, "bad_title", "Paper ka title likho");
+  if (title.length < 3) {
+    throw new HttpError(
+      400,
+      "bad_title",
+      kind === "notes" ? "Note ka title likho" : "Paper ka title likho"
+    );
+  }
 
   const submitter = str(body.submitter, 60) || "Anonymous";
   const deviceId = str(body.deviceId, 64);
@@ -460,6 +473,15 @@ async function duplicateHash(hash: string): Promise<boolean> {
   return rows(response.data).length > 0;
 }
 
+/** Same PDF twice — the wording matches what the user is sending. */
+function duplicateError(kind: Submission["kind"]): HttpError {
+  return new HttpError(
+    409,
+    "duplicate",
+    kind === "notes" ? "Ye note pehle se hai." : "Ye paper pehle se hai."
+  );
+}
+
 // ------------------------------------------------------------
 // route handlers
 // ------------------------------------------------------------
@@ -505,7 +527,7 @@ async function handlePrepare(body: Json): Promise<Json> {
     );
   }
   if (await duplicateHash(submission.fileHash)) {
-    throw new HttpError(409, "duplicate", "Ye paper pehle se hai.");
+    duplicateError(submission.kind)
   }
 
   if (!r2Ready()) {
@@ -557,7 +579,7 @@ async function handleCreate(body: Json): Promise<Json> {
       throw new HttpError(400, "bad_key", "File phir se bhejo");
     }
     if (await duplicateHash(submission.fileHash)) {
-      throw new HttpError(409, "duplicate", "Ye paper pehle se hai.");
+      duplicateError(submission.kind)
     }
     storagePath = key;
     provider = "r2";

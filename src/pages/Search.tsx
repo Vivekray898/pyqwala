@@ -5,7 +5,12 @@ import Avatar from "../components/Avatar";
 import Icon from "../components/Icon";
 import { timeAgo } from "../lib/format";
 import { searchTopics } from "../lib/topics";
-import { searchPublicPapers, semesterLabel, type PaperListItem } from "../lib/papers";
+import {
+  kindLabel,
+  searchPublicPapers,
+  semesterLabel,
+  type PaperListItem,
+} from "../lib/papers";
 import { categories, fmtCount } from "../seed";
 import type { DbTopic } from "../lib/supabase";
 
@@ -237,7 +242,7 @@ export default function Search() {
                         <Highlight text={paper.title} needle={q} />
                       </strong>
                       <span className="resultRow_meta">
-                        {paper.kind === "pyq" ? "PYQ" : "Syllabus"} ·{" "}
+                        {kindLabel(paper.kind)} ·{" "}
                         {paper.course} ·{" "}
                         {paper.year ? `${paper.year} · ` : ""}
                         {semesterLabel(paper.semester)} · {paper.subject}
@@ -269,6 +274,9 @@ export default function Search() {
                 </Link>
                 <Link to="/syllabus" className="button button--ghost">
                   Syllabus kholo
+                </Link>
+                <Link to="/notes" className="button button--ghost">
+                  Notes kholo
                 </Link>
               </div>
             </div>

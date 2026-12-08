@@ -148,6 +148,13 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
         >
           Syllabus
         </button>
+        <button
+          type="button"
+          className={`chip${kind === "notes" ? " is-active" : ""}`}
+          onClick={() => setKind("notes")}
+        >
+          Notes
+        </button>
       </div>
 
       {error && <p className="formError">{error}</p>}
@@ -179,6 +186,10 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
               <strong className="pendingCard_title">{paper.title}</strong>
 
               <dl className="pendingCard_meta">
+                <div>
+                  <dt>Type</dt>
+                  <dd>{kindLabel(paper.kind)}</dd>
+                </div>
                 <div>
                   <dt>Course</dt>
                   <dd>{paper.course}</dd>

@@ -8062,6 +8062,16 @@ mark {
   color: var(--accent);
 }
 
+.pendingKind--notes {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+:root[data-theme="dark"] .pendingKind--notes {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
 .pendingCard_date {
   margin-left: auto;
   color: var(--muted);

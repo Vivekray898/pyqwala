@@ -45,13 +45,16 @@ function semester(value: string | undefined): string | null {
   return `${number}${number === 1 ? "st" : number === 2 ? "nd" : number === 3 ? "rd" : "th"} Sem`;
 }
 
-function libraryTitle(pathname: string, root: "PYQs" | "Syllabus"): string {
+function libraryTitle(
+  pathname: string,
+  root: "PYQs" | "Syllabus" | "Notes"
+): string {
   const parts = pathname.split("/").filter(Boolean);
   const course = parts[1] ? COURSE_NAMES[parts[1].toLowerCase()] ?? pretty(parts[1]) : null;
   const tail: string[] = [root];
   if (course) tail.push(course);
 
-  if (root === "PYQs") {
+  if (root !== "Syllabus") {
     if (parts[2]) tail.push(parts[2]);
     const sem = semester(parts[3]);
     if (sem) tail.push(sem);
@@ -69,6 +72,7 @@ export function pageTitleFor(pathname: string, search = ""): string {
   if (pathname === "/") return HOME_TITLE;
   if (pathname.startsWith("/pyqs")) return libraryTitle(pathname, "PYQs");
   if (pathname.startsWith("/syllabus")) return libraryTitle(pathname, "Syllabus");
+  if (pathname.startsWith("/notes")) return libraryTitle(pathname, "Notes");
   if (pathname.startsWith("/paper/")) return "Paper - PYQwala";
   if (pathname.startsWith("/admin/") && pathname.endsWith("/edit")) {
     return "Admin - Paper edit - PYQwala";

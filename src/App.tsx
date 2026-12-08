@@ -18,6 +18,7 @@ const drawerPrimary = [
   { to: "/", label: "Home", icon: "home" as const },
   { to: "/pyqs", label: "PYQs", icon: "book" as const },
   { to: "/syllabus", label: "Syllabus", icon: "cap" as const },
+  { to: "/notes", label: "Notes", icon: "book" as const },
   { to: "/#forum", label: "Forum", icon: "grid" as const },
   { to: "/submit-paper", label: "Paper bhejo", icon: "send" as const },
   { to: "/search", label: "Search", icon: "search" as const },
@@ -209,6 +210,12 @@ export default function App() {
                   Syllabus
                 </NavLink>
                 <NavLink
+                  to="/notes"
+                  className={({ isActive }) => (isActive ? "is-active" : "")}
+                >
+                  Notes
+                </NavLink>
+                <NavLink
                   to="/#forum"
                   className={() =>
                     forumsActive || (path === "/" && location.hash === "#forum")
@@ -347,6 +354,13 @@ export default function App() {
         >
           <Icon name="cap" size={21} />
           <span>Syllabus</span>
+        </NavLink>
+        <NavLink
+          to="/notes"
+          className={({ isActive }) => (isActive ? "is-active" : "")}
+        >
+          <Icon name="book" size={21} />
+          <span>Notes</span>
         </NavLink>
         <NavLink to="/submit-paper" className="tabGive">
           <span aria-hidden="true">📤</span>

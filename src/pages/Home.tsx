@@ -7,6 +7,7 @@ export default function Home() {
   const { data } = usePublicLibrary();
   const papers = data?.stats.papers ?? 0;
   const syllabus = data?.stats.syllabus ?? 0;
+  const notes = data?.stats.notes ?? 0;
   const courseCount = data?.courses.length ?? 0;
   const yearCount = data?.years.length ?? 0;
 
@@ -59,11 +60,25 @@ export default function Home() {
               <Icon name="arrow-right" size={18} />
             </span>
           </Link>
+
+          <Link to="/notes" className="libHeroCard">
+            <span className="libHeroCard_icon">
+              <Icon name="book" size={26} />
+            </span>
+            <span className="libHeroCard_text">
+              <strong>📝 Notes</strong>
+              <span>Class notes aur study material. Seedha kholo.</span>
+            </span>
+            <span className="libHeroCard_cta">
+              Notes kholo
+              <Icon name="arrow-right" size={18} />
+            </span>
+          </Link>
         </div>
 
         <p className="libHero_note">
-          {papers} papers · {syllabus} syllabus links · {courseCount} courses ·{" "}
-          {yearCount} years
+          {papers} papers · {syllabus} syllabus links · {notes} notes ·{" "}
+          {courseCount} courses · {yearCount} years
         </p>
       </section>
 
@@ -91,7 +106,7 @@ export default function Home() {
       <section id="browse" className="section">
         <div className="sectionHead">
           <h2>Study space chuno</h2>
-          <p>PYQ aur syllabus upar hain, forum neeche. Jo chahiye wahi kholo.</p>
+          <p>PYQ, syllabus aur notes upar hain, forum neeche. Jo chahiye wahi kholo.</p>
         </div>
         <div className="libQuickGrid">
           <Link to="/pyqs" className="libQuick">
@@ -114,13 +129,23 @@ export default function Home() {
             </span>
             <Icon name="arrow-right" size={18} />
           </Link>
+          <Link to="/notes" className="libQuick">
+            <span className="libQuick_icon">
+              <Icon name="book" size={22} />
+            </span>
+            <span>
+              <strong>📝 Notes</strong>
+              <span>Course → year → sem → subject</span>
+            </span>
+            <Icon name="arrow-right" size={18} />
+          </Link>
           <a href="#forum" className="libQuick libQuick--muted">
             <span className="libQuick_icon">
               <Icon name="message" size={22} />
             </span>
             <span>
               <strong>Forum</strong>
-              <span>Doubts, notes aur baatein</span>
+              <span>Doubts aur PYQwala support</span>
             </span>
             <Icon name="arrow-right" size={18} />
           </a>
@@ -131,8 +156,8 @@ export default function Home() {
         <div className="sectionHead">
           <h2>Forum (optional)</h2>
           <p>
-            Paper yahin se nahi khulta. Yeh sirf baat karne ke liye hai, jab
-            kuch samajh na aaye.
+            Sirf doubts aur baat-cheet ke liye. Notes, papers aur syllabus
+            library mein hain, forum mein nahi.
           </p>
         </div>
         <div className="forumMiniGrid">

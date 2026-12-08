@@ -112,7 +112,11 @@ export default function SubmitPaperPage() {
     (mode === "file" ? Boolean(file) : isDriveHost(driveUrl));
 
   const heading =
-    kind === "syllabus" ? "Syllabus bhejo — bina login ke" : "PYQ bhejo — bina login ke";
+    kind === "syllabus"
+      ? "Syllabus bhejo — bina login ke"
+      : kind === "notes"
+        ? "Notes bhejo — bina login ke"
+        : "PYQ bhejo — bina login ke";
 
   function chooseKind(next: PaperKind) {
     setKind(next);
@@ -155,7 +159,7 @@ export default function SubmitPaperPage() {
         kind,
         mode,
         course,
-        year: kind === "pyq" ? year : null,
+        year: kind === "syllabus" ? null : year,
         semester,
         subject,
         title: title.trim(),
@@ -185,8 +189,9 @@ export default function SubmitPaperPage() {
           <span className="submitDone_badge">✅</span>
           <h1>Shukriya!</h1>
           <p>
-            Tumhara paper mil gaya. Admin check karke approve karega, uske baad site
-            pe dikhega.
+            {kind === "notes"
+              ? "Shukriya! Tumhara note mil gaya. Admin check karke approve karega, uske baad site pe dikhega."
+              : "Tumhara paper mil gaya. Admin check karke approve karega, uske baad site pe dikhega."}
           </p>
           <Link to="/" className="submitBigButton">
             🏠 Home pe wapas jao
@@ -207,7 +212,7 @@ export default function SubmitPaperPage() {
               setFile(null);
             }}
           >
-            Ek aur paper bhejo
+            Ek aur {kind === "notes" ? "note" : "paper"} bhejo
           </button>
         </div>
       </section>
@@ -255,6 +260,18 @@ export default function SubmitPaperPage() {
             <span className="submitCard_text">
               <strong>Syllabus</strong>
               <span>Semester ka syllabus</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            className={`submitCard${kind === "notes" ? " is-on" : ""}`}
+            onClick={() => chooseKind("notes")}
+            aria-pressed={kind === "notes"}
+          >
+            <span className="submitCard_icon">📝</span>
+            <span className="submitCard_text">
+              <strong>Notes</strong>
+              <span>Class notes ya study material</span>
             </span>
           </button>
         </div>
@@ -342,7 +359,7 @@ export default function SubmitPaperPage() {
       {kind && mode && (
         <div className="submitStep">
           <span className="submitStep_no">3</span>
-          <h2>Paper ka detail</h2>
+          <h2>{kind === "notes" ? "Note ka detail" : "Paper ka detail"}</h2>
 
           <div className="submitField">
             <label>Course</label>
@@ -371,7 +388,7 @@ export default function SubmitPaperPage() {
             )}
           </div>
 
-          {kind === "pyq" && (
+          {kind !== "syllabus" && (
             <div className="submitField">
               <label>Year</label>
               <div className="submitChips submitChips--years">
@@ -451,7 +468,9 @@ export default function SubmitPaperPage() {
           </div>
 
           <div className="submitField">
-            <label htmlFor="submit-title">Paper ka title</label>
+            <label htmlFor="submit-title">
+              {kind === "notes" ? "Note ka title" : "Paper ka title"}
+            </label>
             <input
               id="submit-title"
               type="text"

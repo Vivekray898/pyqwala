@@ -4,7 +4,7 @@ import { supabase } from "./supabase";
 // shapes — these names match the Supabase columns exactly
 // ------------------------------------------------------------
 
-export type PaperKind = "pyq" | "syllabus";
+export type PaperKind = "pyq" | "syllabus" | "notes";
 export type PaperType = "file" | "drive";
 export type PaperStatus = "published" | "pending" | "rejected" | "draft";
 
@@ -68,7 +68,7 @@ export type PaperCounts = {
   subjects: PaperSubjectCount[];
 };
 
-export type PaperStats = { papers: number; syllabus: number };
+export type PaperStats = { papers: number; syllabus: number; notes: number };
 
 /** Everything card screens need, fetched in one aggregate call. */
 export type PaperLibraryMeta = PaperCatalog & {
@@ -168,7 +168,9 @@ export function statusLabel(status: PaperStatus): string {
 }
 
 export function kindLabel(kind: PaperKind): string {
-  return kind === "pyq" ? "PYQ" : "Syllabus";
+  if (kind === "pyq") return "PYQ";
+  if (kind === "notes") return "Notes";
+  return "Syllabus";
 }
 
 export function isPlaceholder(value: string | null | undefined): boolean {
@@ -180,10 +182,14 @@ export function paperRoute(paper: Paper): string {
 }
 
 export function subjectPath(paper: Paper): string {
-  const base =
-    paper.kind === "pyq"
-      ? `/pyqs/${paper.course.toLowerCase()}${paper.year ? `/${paper.year}` : ""}`
-      : `/syllabus/${paper.course.toLowerCase()}`;
+  let base: string;
+  if (paper.kind === "pyq") {
+    base = `/pyqs/${paper.course.toLowerCase()}${paper.year ? `/${paper.year}` : ""}`;
+  } else if (paper.kind === "notes") {
+    base = `/notes/${paper.course.toLowerCase()}/${paper.year ?? ""}`;
+  } else {
+    base = `/syllabus/${paper.course.toLowerCase()}`;
+  }
   return `${base}/sem-${paper.semester}/${encodeURIComponent(paper.subject)}`;
 }
 
@@ -351,7 +357,7 @@ export async function loadPaperMeta(force = false): Promise<PaperLibraryMeta> {
         semesters: raw.counts?.semesters ?? [],
         subjects: raw.counts?.subjects ?? [],
       },
-      stats: raw.stats ?? { papers: 0, syllabus: 0 },
+      stats: raw.stats ?? { papers: 0, syllabus: 0, notes: 0 },
     };
     metaCache = meta;
     return meta;
@@ -439,7 +445,8 @@ export async function loadPublicPapers(
       .eq("course", filter.course)
       .eq("semester", filter.semester)
       .eq("subject", filter.subject);
-    if (filter.kind === "pyq" && filter.year !== undefined) {
+    // PYQ and Notes are tied to an exam year; syllabus is not.
+    if (filter.kind !== "syllabus" && filter.year !== undefined) {
       query = query.eq("year", filter.year);
     }
 
@@ -482,7 +489,9 @@ export async function searchPublicPapers(term: string): Promise<PaperListItem[]>
       .from("papers")
       .select(PUBLIC_COLUMNS)
       .eq("status", "published")
-      .or(`title.ilike.%${clean}%,subject.ilike.%${clean}%`)
+      .or(
+        `title.ilike.%${clean}%,subject.ilike.%${clean}%,course.ilike.%${clean}%`
+      )
       .order("title", { ascending: true })
       .limit(20);
     if (error) return [];
@@ -930,7 +939,11 @@ export async function uploadPaperFile(
 
   const folder = [
     slugPart(input.course) || "course",
-    input.kind === "pyq" && input.year ? String(input.year) : "syllabus",
+    input.kind === "syllabus"
+      ? "syllabus"
+      : input.year
+        ? String(input.year)
+        : "no-year",
     `sem-${input.semester}`,
     slugPart(input.subject) || "subject",
   ].join("/");

@@ -157,7 +157,7 @@ export async function submitPaper(input: SubmitInput): Promise<{ id: string | nu
     kind: input.kind,
     mode: input.mode,
     course: input.course,
-    year: input.kind === "pyq" ? input.year : null,
+    year: input.kind === "syllabus" ? null : input.year,
     semester: input.semester,
     subject: input.subject,
     title: input.title,
