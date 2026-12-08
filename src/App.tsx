@@ -158,7 +158,7 @@ export default function App() {
   // It closes itself on any navigation so it never lingers on a new page.
   const sheetItems = [
     { to: "/notes", label: "Notes", icon: "book" as const, active: path.startsWith("/notes") },
-    { to: "/submit-paper", label: "Paper bhejo", icon: "upload" as const, active: path === "/submit-paper" },
+    { to: "/submit-paper", label: "Bhejo", icon: "upload" as const, active: path === "/submit-paper" },
     { to: "/request", label: "Request", icon: "help" as const, active: requestActive },
     {
       to: youTo,
@@ -340,38 +340,38 @@ export default function App() {
         </div>
       </footer>
 
-      {/* The "+" opens a radial menu: four round buttons fanned out in an
-          arc above the FAB. Always mounted so the pop-out can animate both
-          ways; closed state hides everything (opacity + visibility). */}
+      {/* The "+" expands a second floating pill just above the main pill:
+          Notes / Bhejo / Request / Panel, icon on top, label below.
+          Always mounted so the slide-up animates both ways; the closed
+          state hides it completely (opacity + visibility). */}
       <div
-        className={`tabArc${sheetOpen ? " is-open" : ""}`}
+        className={`tabEx${sheetOpen ? " is-open" : ""}`}
         role="menu"
         aria-label="Aur options"
         aria-hidden={!sheetOpen}
       >
         <button
           type="button"
-          className="tabArc_scrim"
+          className="tabEx_scrim"
           aria-label="Menu band karo"
           tabIndex={sheetOpen ? 0 : -1}
           onClick={() => setSheetOpen(false)}
         />
-        {sheetItems.map((item, index) => (
-          <Link
-            key={item.label}
-            to={item.to}
-            role="menuitem"
-            tabIndex={sheetOpen ? 0 : -1}
-            className="tabArc_item"
-            style={{ "--i": index } as CSSProperties}
-            onClick={() => setSheetOpen(false)}
-          >
-            <span className={`tabArc_btn${item.active ? " is-active" : ""}`}>
-              <Icon name={item.icon} size={21} />
-            </span>
-            <span className="tabArc_label">{item.label}</span>
-          </Link>
-        ))}
+        <div className="tabEx_pill">
+          {sheetItems.map((item) => (
+            <Link
+              key={item.label}
+              to={item.to}
+              role="menuitem"
+              tabIndex={sheetOpen ? 0 : -1}
+              className={`tabEx_item${item.active ? " is-active" : ""}`}
+              onClick={() => setSheetOpen(false)}
+            >
+              <Icon name={item.icon} size={20} />
+              <span>{item.label}</span>
+            </Link>
+          ))}
+        </div>
       </div>
 
       <nav className="tabBar" aria-label="Mobile">
