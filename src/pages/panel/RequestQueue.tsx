@@ -8,12 +8,18 @@ import {
 } from "../../lib/requests";
 import { PanelError, PanelLoading } from "./paperUi";
 
-const TYPE_LABEL: Record<RequestRow["type"], string> = {
+const TYPE_LABEL: Record<string, string> = {
   pyq: "PYQ",
   syllabus: "Syllabus",
   notes: "Notes",
   other: "Dusra",
 };
+
+/** "general" / blank rows carry no type pill — the detail text says it all. */
+function typeLabel(type: string | null): string | null {
+  if (!type || !(type in TYPE_LABEL)) return null;
+  return TYPE_LABEL[type];
+}
 
 function requestLine(row: RequestRow): string {
   const bits: string[] = [];
@@ -21,7 +27,7 @@ function requestLine(row: RequestRow): string {
   if (row.year) bits.push(String(row.year));
   if (row.semester) bits.push(`${row.semester}${row.semester === 1 ? "st" : row.semester === 2 ? "nd" : row.semester === 3 ? "rd" : "th"} sem`);
   if (row.subject) bits.push(row.subject);
-  return bits.join(" · ") || "Detail ke bina";
+  return bits.join(" · ");
 }
 
 function requestDate(iso: string): string {
@@ -97,7 +103,9 @@ export default function RequestQueue({ onDone }: { onDone?: () => void }) {
             <article className="panelPaper" key={row.id}>
               <div className="panelPaper_main">
                 <div className="panelPaper_tags">
-                  <span className="libTag">{TYPE_LABEL[row.type]}</span>
+                  {typeLabel(row.type) && (
+                    <span className="libTag">{typeLabel(row.type)}</span>
+                  )}
                   <span className="panelPaper_meta">{requestDate(row.created_at)}</span>
                   {row.name && row.name !== "Anonymous" ? (
                     <span className="panelPaper_meta">· {row.name}</span>
@@ -106,7 +114,9 @@ export default function RequestQueue({ onDone }: { onDone?: () => void }) {
                   )}
                 </div>
                 <strong>{row.message}</strong>
-                <span className="panelPaper_meta">{requestLine(row)}</span>
+                {requestLine(row) && (
+                  <span className="panelPaper_meta">{requestLine(row)}</span>
+                )}
               </div>
               <div className="panelPaperActions">
                 <button

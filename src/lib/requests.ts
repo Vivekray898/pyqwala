@@ -9,7 +9,7 @@
 
 import { supabase } from "./supabase";
 
-export type RequestType = "pyq" | "syllabus" | "notes" | "other";
+export type RequestType = "pyq" | "syllabus" | "notes" | "other" | "general";
 
 export type RequestRow = {
   id: string;
@@ -25,11 +25,11 @@ export type RequestRow = {
 };
 
 export type RequestInput = {
-  type: RequestType;
-  course: string | null;
-  year: number | null;
-  semester: number | null;
-  subject: string | null;
+  type?: RequestType;
+  course?: string | null;
+  year?: number | null;
+  semester?: number | null;
+  subject?: string | null;
   message: string;
   name: string;
   honeypot?: string;

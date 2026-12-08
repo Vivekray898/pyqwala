@@ -87,7 +87,18 @@ forum→library redirects pointed at forum slugs, so they go too).
 - `POST /api/request/create` in `api/_handler.ts` (honeypot + device rate
   limits, no file upload)
 
-## 8. How to apply
+## 8. Migration `0009_request_type_optional.sql` (applies on top of 0008)
 
-Run `0008_drop_forum_add_requests.sql` in the Supabase dashboard SQL editor
-(same as previous migrations). It is idempotent.
+The Request form was simplified to detail + optional naam only:
+
+- `requests.type` is now optional, default `'general'`; check widened to
+  include `'general'`. Old rows keep their original type value.
+- Grants fix: 0008 revoked `service_role` access by accident — 0009 grants
+  `select, insert, update, delete on requests to service_role` so the API
+  server can write and read the queue.
+
+## 9. How to apply
+
+Run `0008_drop_forum_add_requests.sql` and then
+`0009_request_type_optional.sql` in the Supabase dashboard SQL editor
+(same as previous migrations). Both are idempotent.

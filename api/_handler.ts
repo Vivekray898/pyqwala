@@ -624,14 +624,15 @@ async function handleCreate(body: Json): Promise<Json> {
   return { ok: true, id: saved?.id ?? null };
 }
 
-const REQUEST_TYPES = ["pyq", "syllabus", "notes", "other"] as const;
+const REQUEST_TYPES = ["pyq", "syllabus", "notes", "other", "general"] as const;
 
 async function handleRequestCreate(body: Json): Promise<Json> {
   // Honeypot first — bots get a fake success, nothing is written.
   if (str(body.honeypot, 100)) return { ok: true, skip: true };
   if (!dbReady()) throw new HttpError(500, "no_db", "Server setup adhura hai");
 
-  const type = str(body.type, 20);
+  // The form is detail-first now — type is optional and defaults to "general".
+  const type = str(body.type, 20) || "general";
   if (!REQUEST_TYPES.includes(type as (typeof REQUEST_TYPES)[number])) {
     throw new HttpError(400, "bad_type", "Kya chahiye — PYQ, Syllabus, Notes ya Dusra?");
   }
@@ -651,7 +652,7 @@ async function handleRequestCreate(body: Json): Promise<Json> {
 
   const message = str(body.message, 1000);
   if (message.length < 3) {
-    throw new HttpError(400, "short_message", "Detail me likho — kya chahiye, kaunsa paper");
+    throw new HttpError(400, "short_message", "Detail me likho, kya chahiye?");
   }
 
   const course = str(body.course, 20).toUpperCase();
@@ -666,7 +667,7 @@ async function handleRequestCreate(body: Json): Promise<Json> {
     method: "POST",
     body: {
       type,
-      course: type === "other" ? null : course || null,
+      course: course || null,
       year,
       semester,
       subject,
