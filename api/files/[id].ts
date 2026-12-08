@@ -1,3 +1,3 @@
-import { wrap } from "../../_wrap";
+import { wrap } from "../_wrap";
 
 export default wrap;
