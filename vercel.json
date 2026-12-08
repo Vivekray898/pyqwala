@@ -42,9 +42,6 @@
     },
     "api/ping.ts": {
       "memory": 128
-    },
-    "api/ping.cjs": {
-      "memory": 128
     }
   }
 }
