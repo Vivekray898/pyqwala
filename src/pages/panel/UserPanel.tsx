@@ -7,7 +7,7 @@ import {
   loadMySubmissions,
   loadRejectionReasons,
   loadSavedPapers,
-  semesterLabel,
+  semesterMeta,
   unsavePaper,
   type Paper,
   type SavedPaper,
@@ -160,9 +160,9 @@ export default function UserPanel() {
                       </div>
                       <strong>{paper.title}</strong>
                       <span className="panelPaper_meta">
-                        {paper.course}
+                        {paper.course ?? "—"}
                         {paper.year ? ` · ${paper.year}` : ""} ·{" "}
-                        {semesterLabel(paper.semester)} · {paper.subject}
+                        {semesterMeta(paper.semester)} · {paper.subject ?? "—"}
                       </span>
                       {paper.status === "rejected" && reasons[paper.id] && (
                         <span className="panelReason">
@@ -229,10 +229,10 @@ export default function UserPanel() {
                         </div>
                         <strong>{row.paper.title}</strong>
                         <span className="panelPaper_meta">
-                          {row.paper.course}
+                          {row.paper.course ?? "—"}
                           {row.paper.year ? ` · ${row.paper.year}` : ""} ·{" "}
-                          {semesterLabel(row.paper.semester)} ·{" "}
-                          {row.paper.subject}
+                          {semesterMeta(row.paper.semester)} ·{" "}
+                          {row.paper.subject ?? "—"}
                         </span>
                       </div>
                       <div className="panelPaperActions">

@@ -69,12 +69,13 @@ export function titleFromFileName(name: string): string {
 }
 
 export type SubmitInput = {
-  kind: PaperKind;
+  // Simple submit — type and taxonomy are sorted by staff at approval time.
+  kind?: PaperKind | null;
   mode: "file" | "drive";
-  course: string;
-  year: number | null;
-  semester: number;
-  subject: string;
+  course?: string;
+  year?: number | null;
+  semester?: number | null;
+  subject?: string;
   title: string;
   submitter: string;
   driveUrl?: string;
@@ -154,12 +155,12 @@ export async function submitPaper(input: SubmitInput): Promise<{ id: string | nu
   }
 
   const base: Record<string, unknown> = {
-    kind: input.kind,
+    kind: input.kind ?? null,
     mode: input.mode,
-    course: input.course,
-    year: input.kind === "syllabus" ? null : input.year,
-    semester: input.semester,
-    subject: input.subject,
+    course: input.course ?? "",
+    year: input.kind === "syllabus" ? null : (input.year ?? null),
+    semester: input.semester ?? null,
+    subject: input.subject ?? "",
     title: input.title,
     submitter: input.submitter,
     driveUrl: input.mode === "drive" ? (input.driveUrl ?? "") : "",

@@ -332,11 +332,13 @@ async function r2Usage(force = false): Promise<R2Usage> {
 // ------------------------------------------------------------
 
 type Submission = {
-  kind: "pyq" | "syllabus" | "notes";
+  // Simple submit: the student only sends a source + a title. Type and the
+  // taxonomy fields are set later by a moderator/admin during approval.
+  kind: "pyq" | "syllabus" | "notes" | null;
   mode: "file" | "drive";
   course: string;
   year: number | null;
-  semester: number;
+  semester: number | null;
   subject: string;
   title: string;
   submitter: string;
@@ -356,6 +358,7 @@ const DRIVE_HOSTS = [
 ];
 
 function parseSubmission(body: Json): Submission {
+  // Kind is chosen by the moderator later — the student does not pick it.
   const kind =
     body.kind === "syllabus"
       ? "syllabus"
@@ -364,29 +367,25 @@ function parseSubmission(body: Json): Submission {
         : body.kind === "notes"
           ? "notes"
           : null;
-  if (!kind) throw new HttpError(400, "bad_kind", "Pehle chuno: PYQ, Syllabus ya Notes");
 
   const mode = body.mode === "file" ? "file" : body.mode === "drive" ? "drive" : null;
   if (!mode) throw new HttpError(400, "bad_mode", "File ya link chuno");
 
+  // Taxonomy fields are optional now; staff set them before approval.
   const course = str(body.course, 20);
-  if (!course) throw new HttpError(400, "bad_course", "Course chuno");
 
-  const semester = Number(body.semester);
-  if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
-    throw new HttpError(400, "bad_semester", "Semester chuno");
-  }
+  const semesterRaw = Number(body.semester);
+  const semester =
+    Number.isInteger(semesterRaw) && semesterRaw >= 1 && semesterRaw <= 8
+      ? semesterRaw
+      : null;
 
   const subject = str(body.subject, 80);
-  if (!subject) throw new HttpError(400, "bad_subject", "Subject chuno");
 
   let year: number | null = null;
-  if (kind === "pyq" || kind === "notes") {
-    const parsed = Number(body.year);
-    if (!Number.isInteger(parsed) || parsed < 2000 || parsed > 2100) {
-      throw new HttpError(400, "bad_year", "Year chuno");
-    }
-    year = parsed;
+  const parsedYear = Number(body.year);
+  if (Number.isInteger(parsedYear) && parsedYear >= 2000 && parsedYear <= 2100) {
+    year = parsedYear;
   }
 
   const title = str(body.title, 180);
@@ -498,9 +497,6 @@ async function handlePrepare(body: Json): Promise<Json> {
 
   if (!dbReady()) throw new HttpError(500, "no_db", "Server setup adhura hai");
 
-  submission.course = await resolveCourse(submission.course);
-  if (!submission.course) throw new HttpError(400, "bad_course", "Course chuno");
-
   const hourly = await countEvents(submission.deviceId, 60 * 60 * 1000);
   if (hourly >= MAX_SUBMITS_PER_HOUR) {
     throw new HttpError(429, "hour_limit", "Thodi der ruk ke phir try karo.");
@@ -564,9 +560,17 @@ async function handleCreate(body: Json): Promise<Json> {
   if (submission.honeypot) return { ok: true, skip: true };
   if (!dbReady()) throw new HttpError(500, "no_db", "Server setup adhura hai");
 
-  submission.course = await resolveCourse(submission.course);
-  if (!submission.course) throw new HttpError(400, "bad_course", "Course chuno");
-  submission.subject = await resolveSubject(submission.course, submission.semester, submission.subject);
+  // The student no longer picks course/subject — staff sort it at approval.
+  if (submission.course) {
+    submission.course = await resolveCourse(submission.course);
+  }
+  if (submission.course && submission.subject && submission.semester) {
+    submission.subject = await resolveSubject(
+      submission.course,
+      submission.semester,
+      submission.subject
+    );
+  }
 
   // Limits are re-checked here so a paused/retried tab cannot slip past them.
   const hourly = await countEvents(submission.deviceId, 60 * 60 * 1000);
@@ -589,10 +593,10 @@ async function handleCreate(body: Json): Promise<Json> {
   }
 
   const row = {
-    course: submission.course,
+    course: submission.course || null,
     year: submission.kind === "syllabus" ? null : submission.year,
     semester: submission.semester,
-    subject: submission.subject,
+    subject: submission.subject || null,
     title: submission.title,
     kind: submission.kind,
     type: submission.mode,
@@ -707,7 +711,7 @@ async function handleModerate(req: IncomingMessage, body: Json): Promise<Json> {
   }
 
   const found = await supabaseRest(
-    `papers?select=id,title,kind,type,storage_path,storage_provider,status,created_by&id=eq.${encodeURIComponent(paperId)}&limit=1`
+    `papers?select=id,title,kind,course,year,semester,subject,type,storage_path,storage_provider,status,created_by&id=eq.${encodeURIComponent(paperId)}&limit=1`
   );
   const paper = rows(found.data)[0];
   if (!paper) throw new HttpError(404, "not_found", "Paper nahi mila");
@@ -723,6 +727,21 @@ async function handleModerate(req: IncomingMessage, body: Json): Promise<Json> {
   }
 
   if (action === "approve") {
+    // A pending paper can go live only once staff have sorted it — the
+    // service key bypasses RLS, so this rule is enforced here explicitly.
+    const unsorted =
+      !paper.kind ||
+      !paper.course ||
+      paper.semester == null ||
+      !paper.subject ||
+      ((paper.kind === "pyq" || paper.kind === "notes") && paper.year == null);
+    if (unsorted) {
+      throw new HttpError(
+        400,
+        "unsorted",
+        "Pehle type, course, semester aur subject set karo."
+      );
+    }
     const updated = await supabaseRest(`papers?id=eq.${encodeURIComponent(paperId)}`, {
       method: "PATCH",
       body: { status: "published" },

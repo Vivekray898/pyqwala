@@ -92,7 +92,15 @@ export type PaperListItem = Pick<
   | "storage_provider"
 >;
 
-export type AdminPaperRow = PaperListItem & {
+export type AdminPaperRow = Omit<
+  PaperListItem,
+  "kind" | "course" | "semester" | "subject"
+> & {
+  // Simple submit leaves these blank; staff set them before approval.
+  kind: PaperKind | null;
+  course: string | null;
+  semester: number | null;
+  subject: string | null;
   status: PaperStatus;
   created_at: string;
   needs_admin_review?: boolean;
@@ -168,10 +176,16 @@ export function statusLabel(status: PaperStatus): string {
   return "Draft";
 }
 
-export function kindLabel(kind: PaperKind): string {
+/** Null-safe label for the queue cards — unsorted rows show a dash. */
+export function semesterMeta(number: number | null): string {
+  return number ? semesterLabel(number) : "—";
+}
+
+export function kindLabel(kind: PaperKind | null): string {
   if (kind === "pyq") return "PYQ";
   if (kind === "notes") return "Notes";
-  return "Syllabus";
+  if (kind === "syllabus") return "Syllabus";
+  return "Set nahi kiya";
 }
 
 export function isPlaceholder(value: string | null | undefined): boolean {
@@ -531,7 +545,7 @@ export type AdminPaperFilters = {
   course?: string;
   year?: number | null;
   semester?: number | null;
-  kind?: PaperKind | null;
+  kind?: PaperKind | "unsorted" | null;
   offset?: number;
 };
 
@@ -559,7 +573,8 @@ export async function loadAdminPapersPage(
     if (filters.semester !== null && filters.semester !== undefined) {
       query = query.eq("semester", filters.semester);
     }
-    if (filters.kind) query = query.eq("kind", filters.kind);
+    if (filters.kind === "unsorted") query = query.is("kind", null);
+    else if (filters.kind) query = query.eq("kind", filters.kind);
 
     const search = filters.search
       ?.trim()
@@ -598,6 +613,7 @@ export async function loadAdminStats(force = false): Promise<{
   pendingPyq: number;
   pendingSyllabus: number;
   pendingNotes: number;
+  pendingUnsorted: number;
 }> {
   if (!force && adminStatsCache) return adminStatsCache;
   if (adminStatsInflight) return adminStatsInflight;
@@ -614,6 +630,7 @@ export async function loadAdminStats(force = false): Promise<{
       pendingPyq: raw.pendingPyq ?? 0,
       pendingSyllabus: raw.pendingSyllabus ?? 0,
       pendingNotes: raw.pendingNotes ?? 0,
+      pendingUnsorted: raw.pendingUnsorted ?? 0,
     };
     adminStatsCache = stats;
     return stats;
@@ -629,7 +646,7 @@ export async function loadAdminStats(force = false): Promise<{
 export async function loadPendingPapers(
   offset = 0,
   force = false,
-  kind?: PaperKind,
+  kind?: PaperKind | "unsorted",
   search?: string
 ): Promise<AdminPaperPage> {
   const clean = search?.trim().replace(/[%,()]/g, " ").replace(/\s+/g, " ");
@@ -644,7 +661,8 @@ export async function loadPendingPapers(
       .from("papers")
       .select(ADMIN_COLUMNS, { count: "exact" })
       .eq("status", "pending");
-    if (kind) query = query.eq("kind", kind);
+    if (kind === "unsorted") query = query.is("kind", null);
+    else if (kind) query = query.eq("kind", kind);
     if (clean) {
       query = query.or(`title.ilike.%${clean}%,subject.ilike.%${clean}%`);
     }
@@ -875,9 +893,19 @@ export async function setPaperStatus(
 /** Moderator/admin inline metadata fix on a queue card (RLS-guarded). */
 export async function patchPaperMeta(
   id: string,
-  patch: Pick<Paper, "title" | "course" | "year" | "semester" | "subject">
+  patch: {
+    kind?: PaperKind;
+    title?: string;
+    course?: string;
+    year?: number | null;
+    semester?: number | null;
+    subject?: string;
+  }
 ): Promise<void> {
-  const { error } = await supabase.from("papers").update(patch).eq("id", id);
+  const update: Record<string, unknown> = { ...patch };
+  // A syllabus is not tied to an exam year — keep the DB constraint happy.
+  if (patch.kind === "syllabus") update.year = null;
+  const { error } = await supabase.from("papers").update(update).eq("id", id);
   if (error) throw fail("Paper update nahi hua", error);
   invalidatePaperCache();
 }

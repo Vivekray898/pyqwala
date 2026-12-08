@@ -7,6 +7,7 @@ import {
   loadAdminPapersPage,
   loadPaperMeta,
   semesterLabel,
+  semesterMeta,
   setPaperStatus,
   type AdminPaperRow,
   type PaperLibraryMeta,
@@ -27,7 +28,7 @@ export default function AdminPapers() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
-  const [kind, setKind] = useState<"all" | "pyq" | "syllabus" | "notes">("all");
+  const [kind, setKind] = useState<"all" | "pyq" | "syllabus" | "notes" | "unsorted">("all");
   const [course, setCourse] = useState("all");
   const [year, setYear] = useState<number | "all">("all");
   const [semester, setSemester] = useState<number | "all">("all");
@@ -188,14 +189,14 @@ export default function AdminPapers() {
         <div className="panelFilter">
           <span className="field_label">Type</span>
           <div className="chipRow">
-            {(["all", "pyq", "syllabus", "notes"] as const).map((entry) => (
+            {(["all", "pyq", "syllabus", "notes", "unsorted"] as const).map((entry) => (
               <button
                 key={entry}
                 type="button"
                 className={`chip${kind === entry ? " is-active" : ""}`}
                 onClick={() => setKind(entry)}
               >
-                {entry === "all" ? "Sab" : kindLabel(entry)}
+                {entry === "all" ? "Sab" : entry === "unsorted" ? kindLabel(null) : kindLabel(entry)}
               </button>
             ))}
           </div>
@@ -313,9 +314,10 @@ export default function AdminPapers() {
                   </div>
                   <strong>{paper.title}</strong>
                   <span className="panelPaper_meta">
-                    {paper.course}
+                    {paper.course ?? "—"}
                     {paper.year ? ` · ${paper.year}` : ""} ·{" "}
-                    {semesterLabel(paper.semester)} · {paper.subject}
+                    {semesterMeta(paper.semester)} ·{" "}
+                    {paper.subject ?? "—"}
                   </span>
                 </div>
                 <div className="panelPaperActions">

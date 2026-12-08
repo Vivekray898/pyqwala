@@ -132,3 +132,29 @@ project**, so 0010 re-applies the 0007 essentials idempotently and adds:
 Run `0010_notes_staff_powers.sql` in the Supabase dashboard SQL editor
 (same as previous migrations). It is idempotent — safe even if 0007 gets
 applied later. Nothing else needs to run before it.
+
+## 12. Migration `0011_simple_submit.sql` (applies after 0010)
+
+The submit page is now one card: file-or-link, one detail line, optional
+name. The student no longer picks the type or the taxonomy, so:
+
+- `papers.kind / course / semester / subject` lose NOT NULL; `papers_kind_check`
+  and `papers_year_shape` are recreated so a pending row may arrive with
+  everything blank (`kind is null`), while PYQ/Notes still need a year and
+  Syllabus still needs none once sorted.
+- The guest insert policy keeps only two rules: title 3–180 and file XOR
+  drive. Everything else is filled in during moderation.
+- `submit_events.kind` becomes nullable so unsorted submissions still count
+  towards the device rate limits.
+- `paper_admin_stats()` gains `pendingUnsorted` for the queue header.
+
+Approval gating lives in the app (the API runs on the service key, which
+bypasses RLS): `/api/staff/moderate` refuses to approve a pending paper
+until kind, course, semester and subject are set — "Pehle type, course,
+semester aur subject set karo." Moderators set them with the inline edit
+on the queue card.
+
+## 13. How to apply
+
+Run `0010_notes_staff_powers.sql` first (still pending on the live
+project), then `0011_simple_submit.sql`. Both are idempotent.

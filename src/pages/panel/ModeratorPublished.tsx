@@ -4,7 +4,7 @@ import {
   flagPaperForAdmin,
   kindLabel,
   loadStaffPublishedPapers,
-  semesterLabel,
+  semesterMeta,
   setPaperStatus,
   type AdminPaperRow,
 } from "../../lib/papers";
@@ -118,9 +118,10 @@ export default function ModeratorPublished({
                 </div>
                 <strong>{paper.title}</strong>
                 <span className="panelPaper_meta">
-                  {paper.course}
+                  {paper.course ?? "—"}
                   {paper.year ? ` · ${paper.year}` : ""} ·{" "}
-                  {semesterLabel(paper.semester)} · {paper.subject}
+                  {semesterMeta(paper.semester)} ·{" "}
+                  {paper.subject ?? "—"}
                 </span>
               </div>
               <div className="panelPaperActions">

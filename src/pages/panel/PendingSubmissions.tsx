@@ -7,7 +7,7 @@ import {
   loadAdminStats,
   loadPendingPapers,
   patchPaperMeta,
-  semesterLabel,
+  semesterMeta,
   type AdminPaperRow,
   type PaperKind,
 } from "../../lib/papers";
@@ -33,18 +33,30 @@ export default function PendingSubmissions({
   allowBulk = false,
 }: Props) {
   const { session, loading: authLoading } = useAuth();
-  const [kind, setKind] = useState<PaperKind | "all">("all");
+  const [kind, setKind] = useState<PaperKind | "all" | "unsorted">("all");
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [papers, setPapers] = useState<AdminPaperRow[] | null>(null);
   const [total, setTotal] = useState(0);
-  const [counts, setCounts] = useState<{ pyq: number; syllabus: number; notes: number } | null>(null);
+  const [counts, setCounts] = useState<{
+    pyq: number;
+    syllabus: number;
+    notes: number;
+    unsorted: number;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [draft, setDraft] = useState({ title: "", course: "", year: "", semester: "", subject: "" });
+  const [draft, setDraft] = useState<{
+    kind: PaperKind | "";
+    title: string;
+    course: string;
+    year: string;
+    semester: string;
+    subject: string;
+  }>({ kind: "", title: "", course: "", year: "", semester: "", subject: "" });
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -60,7 +72,12 @@ export default function PendingSubmissions({
     loadAdminStats()
       .then((stats) => {
         if (!alive) return;
-        setCounts({ pyq: stats.pendingPyq, syllabus: stats.pendingSyllabus, notes: stats.pendingNotes });
+        setCounts({
+          pyq: stats.pendingPyq,
+          syllabus: stats.pendingSyllabus,
+          notes: stats.pendingNotes,
+          unsorted: stats.pendingUnsorted,
+        });
       })
       .catch(() => {
         /* counts are cosmetic; the queue itself still works */
@@ -144,38 +161,30 @@ export default function PendingSubmissions({
   function startEdit(paper: AdminPaperRow) {
     setEditingId(paper.id);
     setDraft({
+      kind: paper.kind ?? "",
       title: paper.title,
-      course: paper.course,
+      course: paper.course ?? "",
       year: paper.year ? String(paper.year) : "",
-      semester: String(paper.semester),
-      subject: paper.subject,
+      semester: paper.semester ? String(paper.semester) : "",
+      subject: paper.subject ?? "",
     });
   }
 
   async function saveEdit(paper: AdminPaperRow) {
     setBusyId(paper.id);
     setError(null);
+    const next = {
+      kind: (draft.kind || paper.kind) as PaperKind,
+      title: draft.title.trim(),
+      course: draft.course.trim(),
+      year: draft.year ? Number(draft.year) : null,
+      semester: draft.semester ? Number(draft.semester) : null,
+      subject: draft.subject.trim(),
+    };
     try {
-      await patchPaperMeta(paper.id, {
-        title: draft.title.trim(),
-        course: draft.course.trim(),
-        year: draft.year ? Number(draft.year) : null,
-        semester: Number(draft.semester),
-        subject: draft.subject.trim(),
-      });
+      await patchPaperMeta(paper.id, next);
       setPapers((current) =>
-        (current ?? []).map((row) =>
-          row.id === paper.id
-            ? {
-                ...row,
-                title: draft.title.trim(),
-                course: draft.course.trim(),
-                year: draft.year ? Number(draft.year) : null,
-                semester: Number(draft.semester),
-                subject: draft.subject.trim(),
-              }
-            : row
-        )
+        (current ?? []).map((row) => (row.id === paper.id ? { ...row, ...next } : row))
       );
       setEditingId(null);
     } catch (cause) {
@@ -239,6 +248,7 @@ export default function PendingSubmissions({
       {counts && (
         <p className="pendingBlock_counts">
           Pending: {counts.pyq} PYQ, {counts.syllabus} Syllabus, {counts.notes} Notes
+          {counts.unsorted > 0 ? `, ${counts.unsorted} set nahi kiya` : ""}
         </p>
       )}
 
@@ -282,6 +292,13 @@ export default function PendingSubmissions({
         >
           Notes
         </button>
+        <button
+          type="button"
+          className={`chip${kind === "unsorted" ? " is-active" : ""}`}
+          onClick={() => setKind("unsorted")}
+        >
+          Set nahi kiya
+        </button>
       </div>
 
       {allowBulk && papers && papers.length > 0 && (
@@ -321,7 +338,9 @@ export default function PendingSubmissions({
                 </label>
               )}
               <div className="pendingCard_tags">
-                <span className={`pendingKind pendingKind--${paper.kind}`}>
+                <span
+                  className={`pendingKind pendingKind--${paper.kind ?? "unsorted"}`}
+                >
                   {kindLabel(paper.kind)}
                 </span>
                 <span className="libTag">{paper.type === "file" ? "PDF" : "Drive"}</span>
@@ -336,6 +355,22 @@ export default function PendingSubmissions({
 
               {editingId === paper.id ? (
                 <div className="pendingEdit">
+                  <div className="field">
+                    <span className="field_label">Type</span>
+                    <div className="chipRow">
+                      {(["pyq", "syllabus", "notes"] as const).map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          className={`chip${draft.kind === option ? " is-active" : ""}`}
+                          onClick={() => setDraft({ ...draft, kind: option })}
+                          aria-pressed={draft.kind === option}
+                        >
+                          {kindLabel(option)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <label className="field">
                     <span className="field_label">Title</span>
                     <input
@@ -356,7 +391,7 @@ export default function PendingSubmissions({
                       />
                     </label>
                     <label className="field">
-                      <span className="field_label">Year (blank = syllabus)</span>
+                      <span className="field_label">Year (blank = syllabus / abhi set nahi)</span>
                       <input
                         className="input"
                         type="number"
@@ -367,7 +402,7 @@ export default function PendingSubmissions({
                       />
                     </label>
                     <label className="field">
-                      <span className="field_label">Semester</span>
+                      <span className="field_label">Semester (1–8)</span>
                       <input
                         className="input"
                         type="number"
@@ -416,7 +451,7 @@ export default function PendingSubmissions({
                 </div>
                 <div>
                   <dt>Course</dt>
-                  <dd>{paper.course}</dd>
+                  <dd>{paper.course ?? "Set nahi hua"}</dd>
                 </div>
                 {paper.year ? (
                   <div>
@@ -426,11 +461,11 @@ export default function PendingSubmissions({
                 ) : null}
                 <div>
                   <dt>Semester</dt>
-                  <dd>{semesterLabel(paper.semester)}</dd>
+                  <dd>{semesterMeta(paper.semester)}</dd>
                 </div>
                 <div>
                   <dt>Subject</dt>
-                  <dd>{paper.subject}</dd>
+                  <dd>{paper.subject ?? "Set nahi hua"}</dd>
                 </div>
                 <div>
                   <dt>Bheja</dt>
