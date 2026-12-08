@@ -15,9 +15,6 @@
     "api/[...route].ts": {
       "memory": 1024,
       "maxDuration": 30
-    },
-    "api/health.js": {
-      "memory": 256
     }
   }
 }
