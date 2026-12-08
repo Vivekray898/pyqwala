@@ -186,7 +186,9 @@ export default function SubmitPaperPage() {
     return (
       <section className="submitPage">
         <div className="submitDone">
-          <span className="submitDone_badge">✅</span>
+          <span className="submitDone_badge">
+            <Icon name="check" size={26} />
+          </span>
           <h1>Shukriya!</h1>
           <p>
             {kind === "notes"
@@ -194,7 +196,8 @@ export default function SubmitPaperPage() {
               : "Tumhara paper mil gaya. Admin check karke approve karega, uske baad site pe dikhega."}
           </p>
           <Link to="/" className="submitBigButton">
-            🏠 Home pe wapas jao
+            <Icon name="home" size={18} />
+            Home pe wapas jao
           </Link>
           <button
             type="button"
@@ -244,7 +247,9 @@ export default function SubmitPaperPage() {
             onClick={() => chooseKind("pyq")}
             aria-pressed={kind === "pyq"}
           >
-            <span className="submitCard_icon">📄</span>
+            <span className="submitCard_icon">
+              <Icon name="book" size={22} />
+            </span>
             <span className="submitCard_text">
               <strong>PYQ</strong>
               <span>Purana question paper</span>
@@ -256,7 +261,9 @@ export default function SubmitPaperPage() {
             onClick={() => chooseKind("syllabus")}
             aria-pressed={kind === "syllabus"}
           >
-            <span className="submitCard_icon">📘</span>
+            <span className="submitCard_icon">
+              <Icon name="cap" size={22} />
+            </span>
             <span className="submitCard_text">
               <strong>Syllabus</strong>
               <span>Semester ka syllabus</span>
@@ -268,7 +275,9 @@ export default function SubmitPaperPage() {
             onClick={() => chooseKind("notes")}
             aria-pressed={kind === "notes"}
           >
-            <span className="submitCard_icon">📝</span>
+            <span className="submitCard_icon">
+              <Icon name="pen" size={22} />
+            </span>
             <span className="submitCard_text">
               <strong>Notes</strong>
               <span>Class notes ya study material</span>
@@ -302,7 +311,9 @@ export default function SubmitPaperPage() {
               onClick={() => chooseMode("drive")}
               aria-pressed={mode === "drive"}
             >
-              <span className="submitCard_icon">🔗</span>
+              <span className="submitCard_icon">
+              <Icon name="link" size={22} />
+            </span>
               <span className="submitCard_text">
                 <strong>Drive link</strong>
                 <span>Google Drive ya OneDrive</span>
@@ -324,7 +335,7 @@ export default function SubmitPaperPage() {
                 className="submitFile_pick"
                 onClick={() => fileInput.current?.click()}
               >
-                {file ? `✅ ${file.name}` : "PDF chuno"}
+                {file ? file.name : "PDF chuno"}
               </button>
               <p className="submitFile_hint">
                 Sirf PDF, max 5 MB. Naam se title khud bhar jayega.
@@ -537,7 +548,7 @@ export default function SubmitPaperPage() {
               ? mode === "file" && progress > 0
                 ? `Upload ho raha hai… ${progress}%`
                 : "Bhej rahe hain…"
-              : "✅ Submit karo"}
+              : "Submit karo"}
           </button>
           <p className="submitAction_note">
             Admin check karega. Approve hone ke baad hi site pe dikhega.

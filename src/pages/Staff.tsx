@@ -121,7 +121,7 @@ export default function Staff() {
                   <h2>{row.display_name}</h2>
                   <RolePill role={row.role} />
                 </div>
-                <span className="staffCard_since">{memberSince(row.created_at)} se member</span>
+                <span className="staffCard_since">{memberSince(row.created_at)}{" "}se member</span>
               </div>
             </article>
           ))}

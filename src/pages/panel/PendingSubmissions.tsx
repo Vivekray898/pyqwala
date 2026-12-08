@@ -173,7 +173,7 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
                 <span className={`pendingKind pendingKind--${paper.kind}`}>
                   {kindLabel(paper.kind)}
                 </span>
-                <span className="libTag">{paper.type === "file" ? "📄 PDF" : "🔗 Drive"}</span>
+                <span className="libTag">{paper.type === "file" ? "PDF" : "Drive"}</span>
                 <span className="pendingCard_date">
                   {new Date(paper.created_at).toLocaleDateString("en-IN", {
                     day: "numeric",
@@ -231,7 +231,7 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
                   disabled={busyId === paper.id}
                 >
                   <Icon name="check" size={16} />
-                  ✅ Approve karo
+                  Approve karo
                 </button>
                 <button
                   type="button"
@@ -243,7 +243,7 @@ export default function PendingSubmissions({ onDone, compact = false }: Props) {
                   disabled={busyId === paper.id}
                 >
                   <Icon name="close" size={16} />
-                  ❌ Reject karo
+                  Reject karo
                 </button>
                 <button
                   type="button"

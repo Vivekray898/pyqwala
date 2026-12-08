@@ -29,6 +29,8 @@
   --green: #0f766e;
   --green-soft: #e6f6f2;
   --green-line: #c8e8e2;
+  --announce-bg: #17202e;
+  --announce-ink: #eef1f7;
   --warm-line: #efdcb5;
   --warm-soft: #fdf6e7;
   --warm-ink: #946200;
@@ -42,9 +44,9 @@
   --shadow: 0 18px 40px -24px rgba(23, 32, 46, 0.28);
   --shadow-lg: 0 30px 70px -32px rgba(23, 32, 46, 0.36);
 
-  --radius-sm: 10px;
-  --radius: 14px;
-  --radius-lg: 20px;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
 
   --container: 1200px;
@@ -77,6 +79,8 @@
   --green: #5fd0bd;
   --green-soft: #13302c;
   --green-line: #245049;
+  --announce-bg: #070a0f;
+  --announce-line: #222b3a;
   --warm-line: #4a3a1c;
   --warm-soft: #2b2314;
   --warm-ink: #f3c66f;
@@ -176,7 +180,7 @@ dd {
 mark {
   background: var(--accent-soft);
   color: inherit;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   padding: 0 2px;
 }
 
@@ -188,7 +192,7 @@ mark {
 :focus-visible {
   outline: 3px solid var(--brand);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .srOnly {
@@ -267,7 +271,7 @@ mark {
   top: -60px;
   z-index: 200;
   padding: 10px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--ink);
   color: var(--bg);
   font-weight: 600;
@@ -472,7 +476,7 @@ mark {
 
 .pill--pin {
   background: var(--accent-soft);
-  color: #946200;
+  color: var(--warm-ink);
 }
 
 [data-theme="dark"] .pill--pin {
@@ -497,7 +501,7 @@ mark {
 .pill--open,
 .pill--warn {
   background: var(--accent-soft);
-  color: #946200;
+  color: var(--warm-ink);
 }
 
 [data-theme="dark"] .pill--open,
@@ -530,7 +534,7 @@ mark {
 .courseTag {
   display: inline-flex;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-ui);
@@ -609,7 +613,7 @@ mark {
   display: block;
   margin: 10px 0;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--red-soft);
   color: var(--red);
   font-size: 14px;
@@ -629,7 +633,7 @@ mark {
   margin: 4px 0 18px;
   padding: 13px 14px;
   border: 1px solid var(--green-line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--green-soft);
   color: var(--green);
   font-size: 14px;
@@ -764,7 +768,7 @@ mark {
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
   transform: translateY(-50%);
@@ -780,14 +784,10 @@ mark {
    ------------------------------------------------------------ */
 
 .announcement {
-  background: #17202e;
-  color: #eef1f7;
+  border-bottom: 1px solid var(--announce-line, transparent);
+  background: var(--announce-bg);
+  color: var(--announce-ink);
   font-size: 13.5px;
-}
-
-[data-theme="dark"] .announcement {
-  background: #070a0f;
-  border-bottom: 1px solid #222b3a;
 }
 
 .announcement_inner {
@@ -827,9 +827,9 @@ mark {
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: #c9d1de;
+  color: var(--announce-ink);
 }
 
 .announcement_close:hover {
@@ -881,7 +881,7 @@ mark {
   flex: 0 0 36px;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--ink);
   color: var(--bg);
   font-family: var(--font-display);
@@ -919,7 +919,7 @@ mark {
   min-height: 40px;
   align-items: center;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--ink-2);
   font-size: 14.5px;
   font-weight: 500;
@@ -977,7 +977,7 @@ mark {
   outline: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .headerSearch input::placeholder {
@@ -992,7 +992,7 @@ mark {
   align-items: center;
   justify-content: center;
   border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--faint);
   font-family: var(--font-ui);
@@ -1058,7 +1058,7 @@ mark {
   width: 262px;
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
   animation: menu-in 0.15s var(--ease) both;
@@ -1095,7 +1095,7 @@ mark {
   gap: 7px;
   margin: 0 4px 5px;
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--red-soft);
   color: var(--red);
   font-size: 12.5px;
@@ -1130,7 +1130,7 @@ mark {
   gap: 10px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink-2);
   font-size: 14px;
@@ -1322,7 +1322,7 @@ mark {
   margin: 16px 16px 8px;
   padding: 5px 5px 5px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--muted);
 }
@@ -1330,7 +1330,7 @@ mark {
 .drawer_search input {
   width: 100%;
   min-width: 0;
-  min-height: 38px;
+  min-height: 44px;
   border: 0;
   outline: 0;
   background: transparent;
@@ -1348,7 +1348,7 @@ mark {
   align-items: center;
   gap: 10px;
   padding: 9px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--ink);
   text-decoration: none;
@@ -1403,7 +1403,7 @@ mark {
   align-items: center;
   gap: 10px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--ink-2);
   font-size: 15px;
   text-decoration: none;
@@ -1559,14 +1559,14 @@ mark {
 }
 
 .pageHero_text h1 {
-  margin-bottom: 10px;
-  font-size: clamp(2rem, 4vw, 2.8rem);
+  margin-bottom: var(--s2);
+  font-size: var(--fs-page-title);
 }
 
 .pageHero_text p {
   max-width: 640px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .pageHero_stats {
@@ -1649,7 +1649,7 @@ mark {
   margin-top: 26px;
   padding: 6px 6px 6px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
@@ -1730,8 +1730,8 @@ mark {
   gap: 9px;
   padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fffdf7;
+  border-radius: var(--radius);
+  background: var(--warm-soft);
   box-shadow: var(--shadow);
   color: var(--ink);
   text-decoration: none;
@@ -1753,14 +1753,14 @@ mark {
 .pinCard--2 {
   top: 172px;
   left: 0;
-  background: #f1f4ff;
+  background: var(--brand-soft);
   transform: rotate(-2.5deg);
 }
 
 .pinCard--3 {
   right: 4px;
   bottom: 0;
-  background: #eef8f4;
+  background: var(--green-soft);
   transform: rotate(1.5deg);
 }
 
@@ -1777,22 +1777,22 @@ mark {
 }
 
 [data-theme="dark"] .pinCard {
-  background: #221f17;
+  background: var(--warm-soft);
 }
 
 [data-theme="dark"] .pinCard--2 {
-  background: #1b2033;
+  background: var(--brand-soft);
 }
 
 [data-theme="dark"] .pinCard--3 {
-  background: #16281f;
+  background: var(--green-soft);
 }
 
 .pinCard_course {
   align-self: flex-start;
   padding: 3px 8px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.6);
   color: var(--ink-2);
   font-size: 11.5px;
@@ -1921,7 +1921,7 @@ mark {
   grid-row: span 2;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
 }
@@ -1933,7 +1933,7 @@ mark {
 
 .categoryIcon--syllabus {
   background: var(--accent-soft);
-  color: #946200;
+  color: var(--warm-ink);
 }
 
 [data-theme="dark"] .categoryIcon--syllabus {
@@ -2025,7 +2025,7 @@ mark {
   gap: 14px;
   align-items: center;
   padding: 14px 13px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
   text-decoration: none;
   transition: background 0.16s var(--ease);
@@ -2047,7 +2047,7 @@ mark {
   height: 40px;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface-3);
   color: var(--ink-2);
   font-size: 16px;
@@ -2264,13 +2264,13 @@ mark {
 }
 
 [data-theme="dark"] .sideCard--note {
-  background: #2a2419;
+  background: var(--warm-soft);
 }
 
 .sideCard--note > svg {
   flex-shrink: 0;
   margin-top: 2px;
-  color: #946200;
+  color: var(--warm-ink);
 }
 
 [data-theme="dark"] .sideCard--note > svg {
@@ -2360,7 +2360,7 @@ mark {
   height: 46px;
   align-items: center;
   justify-content: center;
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   color: #fff;
   font-size: 18px;
   font-weight: 600;
@@ -2370,7 +2370,7 @@ mark {
 .forumGlyph--lg {
   width: 62px;
   height: 62px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   font-size: 22px;
 }
 
@@ -2466,7 +2466,7 @@ mark {
   height: 34px;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--faint);
   text-decoration: none;
@@ -2496,8 +2496,8 @@ mark {
 }
 
 .forumHeader_text h1 {
-  margin: 4px 0 8px;
-  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+  margin: var(--s1) 0 var(--s2);
+  font-size: var(--fs-page-title);
 }
 
 .forumHeader_text > p {
@@ -2545,7 +2545,7 @@ mark {
   align-items: center;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
 }
 
@@ -2553,7 +2553,7 @@ mark {
   min-height: 40px;
   padding: 0 13px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
   font-size: 13px;
@@ -2583,7 +2583,7 @@ mark {
   gap: 6px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--faint);
   font-size: 12px;
@@ -2610,7 +2610,7 @@ mark {
   gap: 12px;
   align-items: center;
   padding: 14px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
   text-decoration: none;
   transition: background 0.16s var(--ease);
@@ -2747,9 +2747,9 @@ mark {
 
 .topicHeader h1 {
   max-width: 960px;
-  margin-bottom: 12px;
-  font-size: clamp(2rem, 4vw, 2.8rem);
-  line-height: 1.12;
+  margin-bottom: var(--s2);
+  font-size: var(--fs-page-title);
+  line-height: 1.15;
 }
 
 .topicHeader_meta {
@@ -2914,7 +2914,7 @@ mark {
   gap: 5px;
   padding: 0 8px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
   font-size: 12px;
@@ -2956,7 +2956,7 @@ mark {
   gap: 7px;
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
 
@@ -3357,7 +3357,7 @@ mark {
 .authCard {
   padding: 32px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
@@ -3460,7 +3460,7 @@ mark {
   flex: 0 0 36px;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
 }
@@ -3506,12 +3506,12 @@ mark {
 
 .searchHeader {
   max-width: 760px;
-  margin: 12px 0 30px;
+  margin: 0 0 var(--s5);
 }
 
 .searchHeader h1 {
-  margin-bottom: 18px;
-  font-size: clamp(2rem, 4vw, 2.9rem);
+  margin-bottom: var(--s2);
+  font-size: var(--fs-page-title);
 }
 
 .searchBar {
@@ -3521,7 +3521,7 @@ mark {
   gap: 10px;
   padding: 6px 6px 6px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
@@ -3581,7 +3581,7 @@ mark {
   gap: 12px;
   align-items: center;
   padding: 13px 12px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
   text-decoration: none;
 }
@@ -3776,7 +3776,7 @@ mark {
   align-items: center;
   gap: 11px;
   padding: 13px 12px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
 }
 
 .feedRow + .feedRow {
@@ -3795,14 +3795,14 @@ mark {
   flex: 0 0 34px;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--surface-3);
   color: var(--muted);
 }
 
 .feedRow_icon--topic {
   background: var(--accent-soft);
-  color: #946200;
+  color: var(--warm-ink);
 }
 
 [data-theme="dark"] .feedRow_icon--topic {
@@ -3846,7 +3846,7 @@ mark {
   flex: 0 0 30px;
   align-items: center;
   justify-content: center;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--faint);
 }
 
@@ -4068,7 +4068,7 @@ mark {
   align-items: center;
   justify-content: center;
   margin-bottom: 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
 }
@@ -4218,7 +4218,7 @@ mark {
   align-items: center;
   justify-content: center;
   margin-bottom: 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
 }
@@ -4409,7 +4409,7 @@ mark {
   align-items: center;
   gap: 9px;
   padding: 0 9px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--ink-2);
   font-size: 13.5px;
   font-weight: 500;
@@ -4517,7 +4517,7 @@ mark {
   align-items: flex-start;
   gap: 9px;
   padding: 11px 14px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--ink-2);
   font-size: 13px;
@@ -4525,13 +4525,13 @@ mark {
 }
 
 [data-theme="dark"] .panelNotice {
-  background: #2a2419;
+  background: var(--warm-soft);
 }
 
 .panelNotice svg {
   flex-shrink: 0;
   margin-top: 2px;
-  color: #946200;
+  color: var(--warm-ink);
 }
 
 [data-theme="dark"] .panelNotice svg {
@@ -4649,7 +4649,7 @@ mark {
   max-width: 100%;
   padding: 0 9px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--faint);
 }
@@ -4802,9 +4802,9 @@ mark {
   align-items: center;
   gap: 8px;
   padding: 9px 12px;
-  border-radius: 8px;
-  background: #17202e;
-  color: #eef1f7;
+  border-radius: var(--radius-sm);
+  background: var(--announce-bg);
+  color: var(--announce-ink);
   font-size: 12.5px;
 }
 
@@ -4816,7 +4816,7 @@ mark {
   min-height: 40px;
   padding: 0 8px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--ink-2);
   font-size: 12.5px;
@@ -4854,7 +4854,7 @@ mark {
   align-items: center;
   justify-content: center;
   margin-bottom: 14px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--brand-soft);
   color: var(--brand);
 }
@@ -5112,8 +5112,8 @@ mark {
   }
 
   .panelNav a {
-    min-height: 38px;
-    padding: 0 10px;
+    min-height: 44px;
+    padding: 0 var(--s3);
     white-space: nowrap;
   }
 
@@ -5612,7 +5612,7 @@ mark {
   }
 
   .forumHeader_text h1 {
-    font-size: 1.65rem;
+    font-size: var(--fs-page-title);
   }
 
   .forumHeader_actions .button {
@@ -5765,7 +5765,7 @@ mark {
 
   .authCard {
     padding: 22px 18px;
-    border-radius: 16px;
+    border-radius: var(--radius);
   }
 
   .authCard h1 {
@@ -6020,7 +6020,7 @@ mark {
   min-height: 40px;
   padding: 0 10px;
   border: 1px solid var(--warm-line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--warm-ink);
   font-size: 13px;
@@ -6090,7 +6090,7 @@ mark {
   border-color: transparent;
   background:
     radial-gradient(120% 140% at 100% 0%, rgba(242, 184, 75, 0.22), transparent 55%),
-    linear-gradient(145deg, #312a9e 0%, var(--brand) 58%, #5b53ef 100%);
+    linear-gradient(145deg, var(--brand-strong) 0%, var(--brand) 58%, var(--brand-strong) 100%);
   color: #fff;
 }
 
@@ -6103,7 +6103,7 @@ mark {
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--brand-soft);
   color: var(--brand);
 }
@@ -6149,7 +6149,7 @@ mark {
 }
 
 .libHeroCard--primary .libHeroCard_cta {
-  color: #ffe8b8;
+  color: var(--accent);
 }
 
 .libHero_note {
@@ -6255,7 +6255,7 @@ mark {
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
 }
@@ -6434,7 +6434,7 @@ mark {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand);
 }
@@ -6507,7 +6507,7 @@ mark {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--warm-soft);
   color: var(--warm-ink);
 }
@@ -6594,7 +6594,7 @@ mark {
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--surface-3);
   color: var(--muted);
 }
@@ -6907,7 +6907,7 @@ mark {
 .panelNotice {
   margin-bottom: 18px;
   padding: 11px 14px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--green-soft);
   color: var(--green);
   font-size: 13px;
@@ -7077,7 +7077,7 @@ mark {
 }
 
 .panelPaperActions .button {
-  min-height: 38px;
+  min-height: 44px;
 }
 
 .panelDanger {
@@ -7093,7 +7093,7 @@ mark {
 .panelReason {
   margin-top: 3px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--red-soft);
   color: var(--red);
   font-size: 12.5px;
@@ -7431,7 +7431,7 @@ mark {
   gap: 10px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink-2);
   font: inherit;
@@ -7538,7 +7538,7 @@ mark {
   gap: 6px;
   justify-self: start;
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--brand-soft);
   color: var(--brand);
   font-size: 12px;
@@ -7715,7 +7715,7 @@ mark {
   min-height: 44px;
   padding: 0 15px;
   border: 1.5px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font-size: 14px;
@@ -7923,7 +7923,7 @@ mark {
   min-height: 38px;
   padding: 0 12px;
   border: 1px solid var(--brand);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--brand-soft);
   color: var(--brand);
   font-size: 13.5px;
@@ -8098,7 +8098,7 @@ mark {
   min-width: 26px;
   height: 24px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 12.5px;
@@ -8141,7 +8141,7 @@ mark {
 
 .pendingKind {
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -8159,13 +8159,8 @@ mark {
 }
 
 .pendingKind--notes {
-  background: #ecfdf5;
-  color: #047857;
-}
-
-:root[data-theme="dark"] .pendingKind--notes {
-  background: rgba(16, 185, 129, 0.16);
-  color: #34d399;
+  background: var(--green-soft);
+  color: var(--green);
 }
 
 .pendingCard_date {
@@ -8244,9 +8239,9 @@ mark {
 }
 
 .pendingAction--ok {
-  border-color: var(--green, #178c53);
-  background: var(--green-soft, #e6f6ec);
-  color: var(--green, #178c53);
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
 }
 
 .pendingAction--no {
@@ -8312,9 +8307,9 @@ mark {
 .r2Box_badge {
   margin-left: auto;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--green-soft, #e6f6ec);
-  color: var(--green, #178c53);
+  border-radius: var(--radius);
+  background: var(--green-soft);
+  color: var(--green);
   font-size: 11.5px;
   font-weight: 700;
 }
@@ -8341,7 +8336,7 @@ mark {
 
 .r2Box_bar {
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--bg-soft);
   overflow: hidden;
 }
@@ -8349,7 +8344,7 @@ mark {
 .r2Box_bar span {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--brand);
   transition: width 0.3s var(--ease);
 }
@@ -8396,4 +8391,315 @@ mark {
   .pendingReject_actions .button {
     flex: 1 1 100%;
   }
+}
+
+/* ============================================================
+   DESIGN SYSTEM — single source of truth for every page.
+   Appended last on purpose: these rules win the cascade, so no
+   page can drift into its own spacing, type, radius or buttons.
+   Scale: spacing 4/8/12/16/24/32 (+8 multiples for page rhythm),
+   radius 12 (small) / 16 (big) / pill (chips only).
+   ============================================================ */
+
+:root {
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --fs-page-title: clamp(1.5rem, 1.15rem + 1.5vw, 1.875rem); /* 30px max */
+  --fs-hero: clamp(2.4rem, 2rem + 2.4vw, 3.5rem); /* Home hero only */
+  --fs-section: 1.25rem; /* 20px */
+  --fs-card-title: 1rem; /* 16px */
+  --fs-empty: 1.375rem; /* 22px */
+  --fs-body: 0.9375rem; /* 15px */
+  --fs-small: 0.8125rem; /* 13px */
+}
+
+/* ---------- 1. Shell: one container, one page rhythm ---------- */
+
+.siteMain {
+  padding: var(--s5) 0 56px;
+}
+
+.page,
+.libPage,
+.submitPage {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.page--narrow {
+  max-width: 940px;
+}
+
+.page--reading {
+  max-width: 880px;
+}
+
+@media (max-width: 820px) {
+  .siteMain {
+    padding: var(--s4) 0 calc(72px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- 2. Type: one size per job ---------- */
+
+/* Page title — same on every inner page */
+.pageHeader h1,
+.libIntro h1,
+.panelIntro h1,
+.submitHead h1,
+.authCard h1,
+.libLoading h1 {
+  margin-bottom: var(--s2);
+  font-size: var(--fs-page-title);
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+/* Home hero keeps its display role, one defined size */
+.libHero h1 {
+  font-size: var(--fs-hero);
+}
+
+.pageHeader p,
+.libIntro p,
+.submitHead > p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Section titles — 20px everywhere */
+.sectionHead h2,
+.panelBox_head h2,
+.panelSection_head h2,
+.pendingBlock_head h2,
+.r2Box_head h2,
+.proseCard > h2,
+.libHow h2 {
+  font-size: var(--fs-section);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Card titles — 16px everywhere */
+.infoCard h2,
+.contactCard h2,
+.principleCard h2,
+.staffCard_name h2,
+.podiumCard h2,
+.panelOption h2,
+.forumCard_main h2,
+.sideCard_head h2 {
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Small meta headings — one quiet size */
+.searchResults_head h2 {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.eyebrow,
+.submitHead_kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- 3. Cards: one family ---------- */
+
+.card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.libCard,
+.libHeroCard,
+.panelPaper,
+.panelBox,
+.panelOption,
+.submitStep,
+.authCard,
+.infoCard,
+.contactCard,
+.principleCard,
+.podiumCard,
+.staffCard,
+.sideCard {
+  border-radius: var(--radius);
+}
+
+.libCard {
+  padding: var(--s4);
+}
+
+/* list rows share one padding + divider feel */
+.resultRow,
+.panelPaper,
+.pendingCard {
+  padding: var(--s4);
+}
+
+/* ---------- 4. Buttons: one set of metrics ---------- */
+
+.button,
+.button--sm {
+  min-height: 44px;
+  gap: var(--s2);
+  padding: 0 var(--s4);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.headerGive {
+  min-height: 44px;
+  padding: 0 var(--s4);
+}
+
+/* ---------- 5. Chips / pills: one style ---------- */
+
+.submitChip {
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- 6. Inputs: one style ---------- */
+
+.field input,
+.field select,
+.field textarea,
+.composeForm input,
+.composeForm select,
+.composeForm textarea,
+.profileForm input,
+.bannerForm input,
+.composer textarea,
+.replyEdit textarea,
+.reportForm textarea,
+.panelSearch input,
+.searchInput,
+.input {
+  min-height: 44px;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- 7. Empty / loading / error states: one look ---------- */
+
+.emptyState,
+.libEmpty,
+.libLoading {
+  gap: var(--s3);
+  padding: 40px var(--s5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.emptyState h2,
+.libEmpty h2,
+.libLoading h1 {
+  margin: 0;
+  font-size: var(--fs-empty);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.emptyState p,
+.libEmpty p,
+.libLoading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+
+.emptyState_icon,
+.libEmpty_icon {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.emptyState--inline,
+.libEmpty--inline {
+  margin: 0;
+  padding: var(--s5);
+}
+
+/* ---------- 8. Touch targets on mobile ---------- */
+
+@media (max-width: 820px) {
+  .submitChip,
+  .filterChip {
+    min-height: 44px;
+  }
+
+  .libCard {
+    padding: var(--s4);
+  }
+
+  .card {
+    padding: var(--s4);
+  }
+}
+
+/* ---------- 9. Icon holders that used to carry emoji ---------- */
+
+.submitDone_badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.submitCard_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--brand);
+}
+
+.r2Box_warn {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.submitFile_pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
 }

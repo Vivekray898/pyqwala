@@ -144,7 +144,8 @@ export default function AdminPanel() {
 
           {storage.usedBytes / Math.max(1, storage.capBytes) >= 0.8 && (
             <p className="r2Box_warn">
-              ⚠️ Storage 80% bhar gaya hai. File upload band hone wala hai.
+              <Icon name="alert" size={16} />
+              Storage 80% bhar gaya hai. File upload band hone wala hai.
             </p>
           )}
 
