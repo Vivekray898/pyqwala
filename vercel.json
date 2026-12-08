@@ -16,7 +16,7 @@
       "memory": 1024,
       "maxDuration": 30
     },
-    "api/health.ts": {
+    "api/health.js": {
       "memory": 256
     }
   }
