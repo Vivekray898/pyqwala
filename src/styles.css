@@ -5650,3 +5650,18 @@ mark {
     0 6px 18px rgba(10, 14, 22, 0.24),
     0 0 20px color-mix(in srgb, var(--brand) 38%, transparent);
 }
+
+/* very small phones: tighter header + page padding so nothing overflows */
+@media (max-width: 400px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .headerInner {
+    gap: 10px;
+  }
+
+  .headerActions {
+    gap: 4px;
+  }
+}
