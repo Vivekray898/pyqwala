@@ -5,7 +5,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 /**
- * The anonymous-submission API lives in `api/[...route].ts`, which Vercel
+ * The anonymous-submission API lives in `api/_handler.ts`, which Vercel
  * serves as a serverless function. This plugin runs the exact same handler in
  * the Vite dev server so localhost and production behave identically.
  */
@@ -32,7 +32,7 @@ function apiRoutes(): Plugin {
           return;
         }
         if (!handler) {
-          handler = import('./api/[...route].ts').then((module) => module.default);
+          handler = import('./api/_handler.ts').then((module) => module.handleApiRequest);
         }
         handler
           .then((run) => run(req, res))

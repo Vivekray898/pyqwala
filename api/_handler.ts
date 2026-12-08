@@ -772,7 +772,7 @@ async function handleExpire(): Promise<Json> {
 // router
 // ------------------------------------------------------------
 
-export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+export async function handleApiRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = (req.method ?? "GET").toUpperCase();

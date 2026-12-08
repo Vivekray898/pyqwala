@@ -12,12 +12,33 @@
     }
   ],
   "functions": {
-    "api/[...route].ts": {
+    "api/submit/prepare.ts": {
       "memory": 1024,
       "maxDuration": 30
     },
-    "api/health.ts": {
-      "memory": 256
+    "api/submit/create.ts": {
+      "memory": 1024,
+      "maxDuration": 30
+    },
+    "api/staff/moderate.ts": {
+      "memory": 1024,
+      "maxDuration": 30
+    },
+    "api/staff/storage.ts": {
+      "memory": 1024,
+      "maxDuration": 30
+    },
+    "api/staff/file.ts": {
+      "memory": 1024,
+      "maxDuration": 30
+    },
+    "api/files/[id].ts": {
+      "memory": 1024,
+      "maxDuration": 30
+    },
+    "api/cron/expire.ts": {
+      "memory": 1024,
+      "maxDuration": 30
     }
   }
 }
