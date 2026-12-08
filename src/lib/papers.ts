@@ -934,7 +934,7 @@ export async function loadStaffPublishedPapers(
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .range(0, PUBLIC_PAGE_SIZE - 1);
-      data = retry.data;
+      data = retry.data as typeof data;
       error = retry.error;
     }
     if (error) throw fail("Published papers load nahi hue", error);
