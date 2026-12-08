@@ -158,3 +158,20 @@ on the queue card.
 
 Run `0010_notes_staff_powers.sql` first (still pending on the live
 project), then `0011_simple_submit.sql`. Both are idempotent.
+
+## 14. Migration `0012_null_safe_taxonomy.sql` (applies after 0011)
+
+Root cause of the 500 on simple submissions. The `papers_sync_taxonomy`
+trigger from 0003 inserted into `paper_courses` / `paper_semesters` /
+`paper_subjects` unconditionally, so the first unsorted submission (all
+taxonomy columns NULL since 0011) died with
+
+    23502: null value in column "code" of relation "paper_courses"
+    violates not-null constraint
+
+and `/api/submit/create` answered 500 "Save nahi hua. Phir se try karo."
+
+0012 recreates the same function with null guards on every insert. The
+trigger still fires when staff sort a pending row (it runs on
+`UPDATE OF course, year, semester, subject`), so the public pickers keep
+filling in exactly as before. Idempotent.
